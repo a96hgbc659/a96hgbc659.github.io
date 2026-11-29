@@ -902,6 +902,27 @@
       border-bottom: none;
     }
 
+    .tts-speed-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tts-speed-slider {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .tts-speed-value {
+      min-width: 44px;
+      text-align: right;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
     .github-sync-header {
       display: flex;
       align-items: center;
@@ -1371,11 +1392,23 @@
           </div>
         </div>
 
+        <div class="tts-field">
+          <div class="tts-field-label">
+            <label for="ttsSpeedSlider">Speech Speed</label>
+            <span style="font-weight:500;">0.5x &ndash; 2.0x</span>
+          </div>
+          <div class="tts-speed-row">
+            <input type="range" class="tts-speed-slider" id="ttsSpeedSlider" min="0.5" max="2.0" step="0.05" value="1.0" oninput="previewTtsSpeedLabel()" onchange="changeTtsSpeed()">
+            <span class="tts-speed-value" id="ttsSpeedValue">1.00x</span>
+            <button class="btn-secondary" type="button" onclick="resetTtsSpeed()" style="padding:4px 8px; font-size:0.74rem;">1.0x</button>
+          </div>
+        </div>
+
         <div class="tts-model-meta" id="ttsSelectedMeta">
-          <span class="tts-meta-item">Model: <strong>Neural2</strong></span>
+          <span class="tts-meta-item">Model: <strong>WaveNet</strong></span>
           <span class="tts-meta-item">Accent: <strong>en-US</strong></span>
-          <span class="tts-meta-item">Cost: <span class="tts-meta-cost">$16 / 1M chars (Free 1M/mo)</span></span>
-          <span class="tts-meta-item">Quality: <span class="tts-meta-quality">★★★★☆ Natural</span></span>
+          <span class="tts-meta-item">Cost: <span class="tts-meta-cost">$4 / 1M chars (Free 4M/mo)</span></span>
+          <span class="tts-meta-item">Quality: <span class="tts-meta-quality">★★★☆☆ High</span></span>
         </div>
 
         <details class="tts-pricing-details">
@@ -1390,12 +1423,6 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td><strong>Standard</strong></td>
-                <td>$4.00</td>
-                <td>4M chars</td>
-                <td>★★☆☆☆ Basic</td>
-              </tr>
               <tr>
                 <td><strong>WaveNet</strong></td>
                 <td>$4.00</td>
@@ -1503,19 +1530,11 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   const STORAGE_KEY_TTS_VOICE = 'google_tts_voice_en';
   const STORAGE_KEY_TTS_LANG = 'google_tts_lang';
   const STORAGE_KEY_TTS_ACCENT = 'google_tts_accent';
+  const STORAGE_KEY_TTS_RATE = 'google_tts_rate';
 
-  // Built-in Google Cloud TTS Voice Catalog (used when no API key is set or before live sync)
+  // Built-in Google Cloud TTS Voice Catalog (excludes Standard; used when no API key is set or before live sync)
   const DEFAULT_TTS_VOICES = [
     // English - US, UK, AU, IN
-    { name: 'en-US-Standard-C', languageCode: 'en-US', ssmlGender: 'FEMALE' },
-    { name: 'en-US-Standard-D', languageCode: 'en-US', ssmlGender: 'MALE' },
-    { name: 'en-GB-Standard-A', languageCode: 'en-GB', ssmlGender: 'FEMALE' },
-    { name: 'en-GB-Standard-B', languageCode: 'en-GB', ssmlGender: 'MALE' },
-    { name: 'en-AU-Standard-A', languageCode: 'en-AU', ssmlGender: 'FEMALE' },
-    { name: 'en-AU-Standard-B', languageCode: 'en-AU', ssmlGender: 'MALE' },
-    { name: 'en-IN-Standard-A', languageCode: 'en-IN', ssmlGender: 'FEMALE' },
-    { name: 'en-IN-Standard-B', languageCode: 'en-IN', ssmlGender: 'MALE' },
-
     { name: 'en-US-Wavenet-F', languageCode: 'en-US', ssmlGender: 'FEMALE' },
     { name: 'en-US-Wavenet-D', languageCode: 'en-US', ssmlGender: 'MALE' },
     { name: 'en-GB-Wavenet-A', languageCode: 'en-GB', ssmlGender: 'FEMALE' },
@@ -1554,8 +1573,6 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     { name: 'en-GB-Studio-B', languageCode: 'en-GB', ssmlGender: 'MALE' },
 
     // Japanese
-    { name: 'ja-JP-Standard-A', languageCode: 'ja-JP', ssmlGender: 'FEMALE' },
-    { name: 'ja-JP-Standard-C', languageCode: 'ja-JP', ssmlGender: 'MALE' },
     { name: 'ja-JP-Wavenet-A', languageCode: 'ja-JP', ssmlGender: 'FEMALE' },
     { name: 'ja-JP-Wavenet-C', languageCode: 'ja-JP', ssmlGender: 'MALE' },
     { name: 'ja-JP-Neural2-B', languageCode: 'ja-JP', ssmlGender: 'FEMALE' },
@@ -1563,23 +1580,13 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     { name: 'ja-JP-Chirp3-HD-Aoede', languageCode: 'ja-JP', ssmlGender: 'FEMALE' },
 
     // Mandarin Chinese (TW & CN)
-    { name: 'cmn-TW-Standard-A', languageCode: 'cmn-TW', ssmlGender: 'FEMALE' },
-    { name: 'cmn-TW-Standard-C', languageCode: 'cmn-TW', ssmlGender: 'MALE' },
     { name: 'cmn-TW-Wavenet-A', languageCode: 'cmn-TW', ssmlGender: 'FEMALE' },
     { name: 'cmn-TW-Wavenet-C', languageCode: 'cmn-TW', ssmlGender: 'MALE' },
-    { name: 'cmn-CN-Standard-A', languageCode: 'cmn-CN', ssmlGender: 'FEMALE' },
-    { name: 'cmn-CN-Standard-B', languageCode: 'cmn-CN', ssmlGender: 'MALE' },
     { name: 'cmn-CN-Wavenet-A', languageCode: 'cmn-CN', ssmlGender: 'FEMALE' },
     { name: 'cmn-CN-Wavenet-B', languageCode: 'cmn-CN', ssmlGender: 'MALE' },
     { name: 'cmn-CN-Chirp3-HD-Aoede', languageCode: 'cmn-CN', ssmlGender: 'FEMALE' },
 
-    // Cantonese
-    { name: 'yue-HK-Standard-A', languageCode: 'yue-HK', ssmlGender: 'FEMALE' },
-    { name: 'yue-HK-Standard-B', languageCode: 'yue-HK', ssmlGender: 'MALE' },
-
     // Korean
-    { name: 'ko-KR-Standard-A', languageCode: 'ko-KR', ssmlGender: 'FEMALE' },
-    { name: 'ko-KR-Standard-C', languageCode: 'ko-KR', ssmlGender: 'MALE' },
     { name: 'ko-KR-Wavenet-A', languageCode: 'ko-KR', ssmlGender: 'FEMALE' },
     { name: 'ko-KR-Wavenet-C', languageCode: 'ko-KR', ssmlGender: 'MALE' },
     { name: 'ko-KR-Neural2-A', languageCode: 'ko-KR', ssmlGender: 'FEMALE' },
@@ -1587,46 +1594,38 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     { name: 'ko-KR-Chirp3-HD-Aoede', languageCode: 'ko-KR', ssmlGender: 'FEMALE' },
 
     // Spanish (Spain & US)
-    { name: 'es-ES-Standard-A', languageCode: 'es-ES', ssmlGender: 'FEMALE' },
     { name: 'es-ES-Wavenet-B', languageCode: 'es-ES', ssmlGender: 'MALE' },
     { name: 'es-ES-Neural2-A', languageCode: 'es-ES', ssmlGender: 'FEMALE' },
     { name: 'es-ES-Chirp3-HD-Aoede', languageCode: 'es-ES', ssmlGender: 'FEMALE' },
     { name: 'es-ES-Studio-C', languageCode: 'es-ES', ssmlGender: 'FEMALE' },
-    { name: 'es-US-Standard-A', languageCode: 'es-US', ssmlGender: 'FEMALE' },
     { name: 'es-US-Wavenet-B', languageCode: 'es-US', ssmlGender: 'MALE' },
     { name: 'es-US-Neural2-A', languageCode: 'es-US', ssmlGender: 'FEMALE' },
     { name: 'es-US-Chirp3-HD-Aoede', languageCode: 'es-US', ssmlGender: 'FEMALE' },
     { name: 'es-US-Studio-B', languageCode: 'es-US', ssmlGender: 'MALE' },
 
     // French (France & Canada)
-    { name: 'fr-FR-Standard-A', languageCode: 'fr-FR', ssmlGender: 'FEMALE' },
     { name: 'fr-FR-Wavenet-B', languageCode: 'fr-FR', ssmlGender: 'MALE' },
     { name: 'fr-FR-Neural2-A', languageCode: 'fr-FR', ssmlGender: 'FEMALE' },
     { name: 'fr-FR-Chirp3-HD-Aoede', languageCode: 'fr-FR', ssmlGender: 'FEMALE' },
     { name: 'fr-FR-Studio-A', languageCode: 'fr-FR', ssmlGender: 'FEMALE' },
-    { name: 'fr-CA-Standard-A', languageCode: 'fr-CA', ssmlGender: 'FEMALE' },
     { name: 'fr-CA-Wavenet-B', languageCode: 'fr-CA', ssmlGender: 'MALE' },
     { name: 'fr-CA-Neural2-A', languageCode: 'fr-CA', ssmlGender: 'FEMALE' },
 
     // German
-    { name: 'de-DE-Standard-A', languageCode: 'de-DE', ssmlGender: 'FEMALE' },
     { name: 'de-DE-Wavenet-B', languageCode: 'de-DE', ssmlGender: 'MALE' },
     { name: 'de-DE-Neural2-A', languageCode: 'de-DE', ssmlGender: 'FEMALE' },
     { name: 'de-DE-Chirp3-HD-Aoede', languageCode: 'de-DE', ssmlGender: 'FEMALE' },
     { name: 'de-DE-Studio-B', languageCode: 'de-DE', ssmlGender: 'MALE' },
 
     // Italian
-    { name: 'it-IT-Standard-A', languageCode: 'it-IT', ssmlGender: 'FEMALE' },
     { name: 'it-IT-Wavenet-C', languageCode: 'it-IT', ssmlGender: 'MALE' },
     { name: 'it-IT-Neural2-A', languageCode: 'it-IT', ssmlGender: 'FEMALE' },
     { name: 'it-IT-Chirp3-HD-Aoede', languageCode: 'it-IT', ssmlGender: 'FEMALE' },
 
     // Portuguese (Brazil & Portugal)
-    { name: 'pt-BR-Standard-A', languageCode: 'pt-BR', ssmlGender: 'FEMALE' },
     { name: 'pt-BR-Wavenet-B', languageCode: 'pt-BR', ssmlGender: 'MALE' },
     { name: 'pt-BR-Neural2-A', languageCode: 'pt-BR', ssmlGender: 'FEMALE' },
     { name: 'pt-BR-Chirp3-HD-Aoede', languageCode: 'pt-BR', ssmlGender: 'FEMALE' },
-    { name: 'pt-PT-Standard-A', languageCode: 'pt-PT', ssmlGender: 'FEMALE' },
     { name: 'pt-PT-Wavenet-B', languageCode: 'pt-PT', ssmlGender: 'MALE' }
   ];
 
@@ -1655,7 +1654,11 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   let ttsApiKey = (localStorage.getItem(STORAGE_KEY_TTS_API_KEY) || '').trim();
   let ttsLang = localStorage.getItem(STORAGE_KEY_TTS_LANG) || 'en';
   let ttsAccent = localStorage.getItem(STORAGE_KEY_TTS_ACCENT) || 'all';
-  let ttsVoiceName = localStorage.getItem(STORAGE_KEY_TTS_VOICE) || 'en-US-Standard-C';
+  let ttsVoiceName = localStorage.getItem(STORAGE_KEY_TTS_VOICE) || 'en-US-Wavenet-F';
+  let ttsSpeakingRate = parseFloat(localStorage.getItem(STORAGE_KEY_TTS_RATE) || '1.0');
+  if (Number.isNaN(ttsSpeakingRate) || ttsSpeakingRate < 0.5 || ttsSpeakingRate > 2.0) {
+    ttsSpeakingRate = 1.0;
+  }
   let ttsVoicesCatalog = DEFAULT_TTS_VOICES.slice();
   let isLiveCatalogLoaded = false;
   const ttsAudioCache = new Map();
@@ -1719,10 +1722,11 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       document.getElementById('githubUrlInput').value = savedUrl;
     }
 
-    // Initialize Google Cloud TTS API Key, language, accent, and cost-sorted voice selectors
+    // Initialize Google Cloud TTS API Key, language, accent, speed, and cost-sorted voice selectors
     if (ttsApiKey) {
       document.getElementById('ttsApiKeyInput').value = ttsApiKey;
     }
+    syncTtsSpeedUI();
     populateTtsLanguages();
     updateTtsStatusUI();
     if (ttsApiKey) {
@@ -1980,6 +1984,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     if (!voiceSelect) return;
 
     const filtered = ttsVoicesCatalog.filter(v => {
+      if (getVoiceTierInfo(v.name).key === 'Standard') return false;
       if (getBaseLanguageCode(v.languageCode) !== ttsLang) return false;
       if (ttsAccent !== 'all' && v.languageCode !== ttsAccent) return false;
       return true;
@@ -2083,6 +2088,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       const flattened = [];
       const seen = new Set();
       data.voices.forEach(voice => {
+        if (getVoiceTierInfo(voice.name).key === 'Standard') return;
         const codes = Array.isArray(voice.languageCodes) && voice.languageCodes.length > 0
           ? voice.languageCodes
           : [String(voice.name || '').split('-').slice(0, 2).join('-') || 'en-US'];
@@ -2171,6 +2177,41 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     showToast(`Voice: ${ttsVoiceName} (${tier.costText} · ${tier.qualityLabel})`);
   }
 
+  function syncTtsSpeedUI() {
+    const slider = document.getElementById('ttsSpeedSlider');
+    const valEl = document.getElementById('ttsSpeedValue');
+    if (slider) slider.value = ttsSpeakingRate.toFixed(2);
+    if (valEl) valEl.innerText = `${ttsSpeakingRate.toFixed(2)}x`;
+  }
+
+  function previewTtsSpeedLabel() {
+    const slider = document.getElementById('ttsSpeedSlider');
+    const valEl = document.getElementById('ttsSpeedValue');
+    if (!slider || !valEl) return;
+    const rate = parseFloat(slider.value);
+    if (!Number.isNaN(rate)) {
+      valEl.innerText = `${rate.toFixed(2)}x`;
+    }
+  }
+
+  function changeTtsSpeed() {
+    const slider = document.getElementById('ttsSpeedSlider');
+    if (!slider) return;
+    const rate = parseFloat(slider.value);
+    if (Number.isNaN(rate)) return;
+    ttsSpeakingRate = Math.min(2.0, Math.max(0.5, Math.round(rate * 100) / 100));
+    localStorage.setItem(STORAGE_KEY_TTS_RATE, String(ttsSpeakingRate));
+    syncTtsSpeedUI();
+    showToast(`Speech speed set to ${ttsSpeakingRate.toFixed(2)}x`);
+  }
+
+  function resetTtsSpeed() {
+    ttsSpeakingRate = 1.0;
+    localStorage.setItem(STORAGE_KEY_TTS_RATE, '1.0');
+    syncTtsSpeedUI();
+    showToast('Speech speed reset to 1.00x');
+  }
+
   function previewTtsVoice() {
     const sample = TTS_PREVIEW_TEXT[ttsLang] || TTS_PREVIEW_TEXT.en;
     playEnglishTTS(sample);
@@ -2225,6 +2266,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
 
     const ttsUrl = `https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=${encodeURIComponent(translateLang)}&q=${encodeURIComponent(text)}`;
     const audio = new Audio(ttsUrl);
+    audio.playbackRate = ttsSpeakingRate;
     currentAudio = audio;
 
     audio.play().catch(err => {
@@ -2232,7 +2274,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       if ('speechSynthesis' in window) {
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = locale || 'en-US';
-        utterance.rate = 0.9;
+        utterance.rate = ttsSpeakingRate;
         window.speechSynthesis.speak(utterance);
       }
     });
@@ -2250,10 +2292,13 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       return;
     }
 
-    // Check in-memory audio cache (keyed by voice name + text)
-    const cacheKey = `${ttsVoiceName}_${cleanText}`;
+    const isJourneyVoice = ttsVoiceName.includes('Journey');
+
+    // Check in-memory audio cache (keyed by voice name + rate + text)
+    const cacheKey = `${ttsVoiceName}_${ttsSpeakingRate}_${cleanText}`;
     if (ttsAudioCache.has(cacheKey)) {
       const audio = new Audio(`data:audio/mp3;base64,${ttsAudioCache.get(cacheKey)}`);
+      if (isJourneyVoice) audio.playbackRate = ttsSpeakingRate;
       currentAudio = audio;
       audio.play().catch(() => playFallbackEnglishTTS(cleanText));
       return;
@@ -2261,8 +2306,8 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
 
     const langCode = getActiveLocaleCode();
     const audioConfig = { audioEncoding: 'MP3' };
-    if (!ttsVoiceName.includes('Journey')) {
-      audioConfig.speakingRate = 0.95;
+    if (!isJourneyVoice) {
+      audioConfig.speakingRate = ttsSpeakingRate;
     }
 
     // Call official Google Cloud Text-to-Speech API
@@ -2284,6 +2329,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
 
       ttsAudioCache.set(cacheKey, data.audioContent);
       const audio = new Audio(`data:audio/mp3;base64,${data.audioContent}`);
+      if (isJourneyVoice) audio.playbackRate = ttsSpeakingRate;
       currentAudio = audio;
       await audio.play();
     } catch (err) {
