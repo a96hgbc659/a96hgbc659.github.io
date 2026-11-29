@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -786,6 +786,122 @@
       gap: 10px;
     }
 
+    .tts-filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 500px) {
+      .tts-filter-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tts-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tts-field-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tts-select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .tts-select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .tts-model-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      padding: 8px 10px;
+      border-radius: 4px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      align-items: center;
+    }
+
+    .tts-meta-item strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .tts-meta-cost {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .tts-meta-quality {
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    .tts-pricing-details {
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      background: var(--card-bg);
+      padding: 6px 10px;
+      font-size: 0.75rem;
+    }
+
+    .tts-pricing-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .tts-pricing-details summary:hover {
+      color: var(--accent);
+    }
+
+    .tts-pricing-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.73rem;
+    }
+
+    .tts-pricing-table th,
+    .tts-pricing-table td {
+      text-align: left;
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .tts-pricing-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .tts-pricing-table tr:last-child td {
+      border-bottom: none;
+    }
+
     .github-sync-header {
       display: flex;
       align-items: center;
@@ -1044,8 +1160,8 @@
   <!-- Progress Bar -->
   <div class="progress-section">
     <div class="progress-meta">
-      <span id="currentStatusText">進度 0%</span>
-      <span id="deckStatText">已掌握 0 · 待複習 0 · 未學習 0</span>
+      <span id="currentStatusText">Progress 0%</span>
+      <span id="deckStatText">Mastered 0 · Review 0 · Unlearned 0</span>
     </div>
     <div class="progress-bar-bg">
       <div class="progress-bar-fill" id="progressBar"></div>
@@ -1055,32 +1171,32 @@
   <!-- Toolbar -->
   <div class="toolbar">
     <div class="filter-tabs">
-      <button class="tab-btn active" type="button" data-filter="all" onclick="setFilter('all')">全部 (<span id="countAll">0</span>)</button>
-      <button class="tab-btn" type="button" data-filter="unlearned" onclick="setFilter('unlearned')">未學習 (<span id="countUnlearned">0</span>)</button>
-      <button class="tab-btn" type="button" data-filter="review" onclick="setFilter('review')">待複習 (<span id="countReview">0</span>)</button>
-      <button class="tab-btn" type="button" data-filter="mastered" onclick="setFilter('mastered')">已掌握 (<span id="countMastered">0</span>)</button>
+      <button class="tab-btn active" type="button" data-filter="all" onclick="setFilter('all')">All (<span id="countAll">0</span>)</button>
+      <button class="tab-btn" type="button" data-filter="unlearned" onclick="setFilter('unlearned')">Unlearned (<span id="countUnlearned">0</span>)</button>
+      <button class="tab-btn" type="button" data-filter="review" onclick="setFilter('review')">Review (<span id="countReview">0</span>)</button>
+      <button class="tab-btn" type="button" data-filter="mastered" onclick="setFilter('mastered')">Mastered (<span id="countMastered">0</span>)</button>
     </div>
 
     <div class="action-tools">
-      <button class="tool-btn" id="reverseBtn" type="button" onclick="toggleReverse()" title="切換英翻中 / 中翻英模式">
+      <button class="tool-btn" id="reverseBtn" type="button" onclick="toggleReverse()" title="Switch between Word ➔ Definition and Definition ➔ Word mode">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
-        <span>英 ➔ 中</span>
+        <span>Word ➔ Def</span>
       </button>
-      <button class="tool-btn" id="shuffleBtn" type="button" onclick="toggleShuffle()" title="隨機打亂順序">
+      <button class="tool-btn" id="shuffleBtn" type="button" onclick="toggleShuffle()" title="Shuffle card order">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
-        <span>隨機打亂</span>
+        <span>Shuffle</span>
       </button>
-      <button class="tool-btn" type="button" onclick="syncFromGitHub()" title="重新同步來源">
+      <button class="tool-btn" type="button" onclick="syncFromGitHub()" title="Resync from source">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-        <span>重新同步</span>
+        <span>Sync</span>
       </button>
       <button class="tool-btn" id="importSettingBtn" type="button" onclick="openImportModal()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-        <span>匯入 / 設定</span>
+        <span>Import / Settings</span>
       </button>
-      <button class="tool-btn" type="button" onclick="resetProgress()" title="重置已掌握與待複習紀錄">
+      <button class="tool-btn" type="button" onclick="resetProgress()" title="Reset mastered and review progress">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></svg>
-        <span>重置進度</span>
+        <span>Reset</span>
       </button>
     </div>
   </div>
@@ -1093,24 +1209,24 @@
         <div id="frontContentWrapper" style="display:flex; flex-direction:column; justify-content:space-between; height:100%;">
           <div class="card-top">
             <span class="tag-chip" id="cardTag">Vocabulary</span>
-            <button class="star-btn" id="starBtn" type="button" title="加入或移除待複習" onclick="toggleStar(event)">★</button>
+            <button class="star-btn" id="starBtn" type="button" title="Add to or remove from Review" onclick="toggleStar(event)">★</button>
           </div>
 
           <div class="card-center-front">
             <h2 class="word-text" id="frontWord">Loading...</h2>
             <div class="phonetic-row" id="frontPhoneticRow">
               <span class="phonetic-text" id="frontPhonetic"></span>
-              <button class="audio-btn" type="button" title="播放單字發音" onclick="speakCurrentWord(event)">
+              <button class="audio-btn" type="button" title="Play word pronunciation" onclick="speakCurrentWord(event)">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
               </button>
-              <button class="audio-btn" type="button" title="複製單字" onclick="copyCurrentWord(event)">
+              <button class="audio-btn" type="button" title="Copy word" onclick="copyCurrentWord(event)">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
               </button>
             </div>
             <span class="pos-badge" id="frontPos"></span>
           </div>
 
-          <div class="card-bottom-hint" id="frontHint">點擊下方「翻轉卡片」按鈕檢視釋義與例句</div>
+          <div class="card-bottom-hint" id="frontHint">Click the "Flip Card" button below to view the definition and example</div>
         </div>
 
         <!-- Empty State -->
@@ -1118,15 +1234,15 @@
           <div class="empty-icon" id="emptyIcon">
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
           </div>
-          <div class="empty-title" id="emptyTitle">目前字庫尚無單字</div>
-          <p class="empty-desc" id="emptyDesc">您可以使用預設的 <code>vocabulary.csv</code>，或貼上公開的 <strong>Google 試算表網址</strong> 來載入單字。</p>
+          <div class="empty-title" id="emptyTitle">No vocabulary loaded yet</div>
+          <p class="empty-desc" id="emptyDesc">Load vocabulary from the default <code>vocabulary.csv</code> or paste a public <strong>Google Sheets URL</strong>.</p>
           <div class="empty-btn-group" id="emptyBtnGroup">
             <button class="empty-cta-btn" type="button" onclick="syncFromGitHub()">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-              <span>從 GitHub / 試算表讀取</span>
+              <span>Load from GitHub / Sheets</span>
             </button>
             <button class="empty-secondary-btn" type="button" onclick="openImportModal()">
-              <span>手動上傳 / 自訂 URL</span>
+              <span>Upload File / Custom URL</span>
             </button>
           </div>
         </div>
@@ -1138,10 +1254,10 @@
           <div class="back-word-group">
             <span class="back-word" id="backWord"></span>
             <span class="phonetic-text" id="backPhonetic" style="font-size:0.95rem;"></span>
-            <button class="audio-btn" type="button" title="播放單字發音" onclick="speakCurrentWord(event)" style="width:28px; height:28px;">
+            <button class="audio-btn" type="button" title="Play word pronunciation" onclick="speakCurrentWord(event)" style="width:28px; height:28px;">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
             </button>
-            <button class="audio-btn" type="button" title="複製單字" onclick="copyCurrentWord(event)" style="width:28px; height:28px;">
+            <button class="audio-btn" type="button" title="Copy word" onclick="copyCurrentWord(event)" style="width:28px; height:28px;">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
             </button>
           </div>
@@ -1155,10 +1271,10 @@
           <div class="example-en-row">
             <div class="example-en" id="backExample"></div>
             <div id="exampleActionGroup" style="display:flex; gap:6px; flex-shrink:0;">
-              <button class="audio-btn" id="exampleAudioBtn" type="button" title="播放例句發音" onclick="speakCurrentExample(event)" style="width:28px; height:28px;">
+              <button class="audio-btn" id="exampleAudioBtn" type="button" title="Play example pronunciation" onclick="speakCurrentExample(event)" style="width:28px; height:28px;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
               </button>
-              <button class="audio-btn" id="exampleCopyBtn" type="button" title="複製例句" onclick="copyCurrentExample(event)" style="width:28px; height:28px;">
+              <button class="audio-btn" id="exampleCopyBtn" type="button" title="Copy example" onclick="copyCurrentExample(event)" style="width:28px; height:28px;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
               </button>
             </div>
@@ -1167,18 +1283,18 @@
         </div>
 
         <div class="related-container" id="relatedBox">
-          <div class="related-label">延伸相關詞：</div>
+          <div class="related-label">Related Words:</div>
           <div class="related-body" id="backRelated"></div>
         </div>
 
         <div class="back-actions">
           <button class="rate-btn rate-btn-again" type="button" onclick="markCardStatus(event, 'review')">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-            <span>還不熟 (待複習)</span>
+            <span>Again (Review)</span>
           </button>
           <button class="rate-btn rate-btn-good" type="button" onclick="markCardStatus(event, 'mastered')">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-            <span>已掌握 (熟記)</span>
+            <span>Good (Mastered)</span>
           </button>
         </div>
       </div>
@@ -1189,20 +1305,20 @@
   <div class="controls">
     <button class="btn-nav" type="button" onclick="prevCard()">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-      <span>上一張</span>
+      <span>Previous</span>
     </button>
     <button class="btn-nav btn-flip" type="button" onclick="flipCard()">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><polyline points="23 20 23 14 17 14"></polyline><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path></svg>
-      <span>翻轉卡片</span>
+      <span>Flip Card</span>
     </button>
     <button class="btn-nav" type="button" onclick="nextCard()">
-      <span>下一張</span>
+      <span>Next</span>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
     </button>
   </div>
 
   <footer>
-    <div class="stat-text">純靜態架構 · 支援 Google Cloud TTS / 預設語音朗讀與試算表同步</div>
+    <div class="stat-text">Static Web App · Supports Google Cloud TTS / Default Speech &amp; Google Sheets Sync</div>
   </footer>
 </div>
 
@@ -1210,7 +1326,7 @@
 <div class="modal-overlay" id="importModal" onclick="handleModalOverlayClick(event)">
   <div class="modal-dialog">
     <div class="modal-header">
-      <h3>單字庫管理與語音設定</h3>
+      <h3>Vocabulary &amp; Voice Settings</h3>
       <button class="modal-close-btn" type="button" onclick="closeImportModal()">&times;</button>
     </div>
     <div class="modal-body">
@@ -1219,41 +1335,100 @@
         <div class="github-sync-header">
           <span class="github-sync-title" style="color:var(--text-main);">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
-            Google Cloud TTS 語音設定 (選填)
+            Google Cloud TTS Settings (Optional)
           </span>
-          <span style="font-size:0.75rem; font-weight:600; color:var(--text-muted);" id="ttsApiStatus">未設定 (使用預設語音)</span>
+          <span style="font-size:0.75rem; font-weight:600; color:var(--text-muted);" id="ttsApiStatus">Not set (Using default voice)</span>
         </div>
         <p style="font-size:0.78rem; color:var(--text-muted); line-height:1.4;">
-          填入 Google Cloud API Key 後，單字與例句將優先使用您選擇的雲端語音模型；若留空則自動使用預設免費語音：
+          Enter a Google Cloud API Key to fetch all supported languages, accents, and cloud voice models. Leave blank to use the free default voice:
         </p>
         <div class="github-url-input-group">
-          <input type="password" class="github-url-input" id="ttsApiKeyInput" placeholder="貼上 Google Cloud API Key (AIza...)" autocomplete="off">
-          <button class="github-fetch-btn" type="button" onclick="saveTtsApiKey()">儲存金鑰</button>
-          <button class="btn-secondary" type="button" onclick="clearTtsApiKey()" style="padding:7px 10px;">清除</button>
+          <input type="password" class="github-url-input" id="ttsApiKeyInput" placeholder="Paste Google Cloud API Key (AIza...)" autocomplete="off">
+          <button class="github-fetch-btn" type="button" onclick="saveTtsApiKey()">Save Key</button>
+          <button class="btn-secondary" type="button" onclick="clearTtsApiKey()" style="padding:7px 10px;">Clear</button>
         </div>
-        <div class="github-url-input-group">
-          <select class="github-url-input" id="ttsVoiceSelect" onchange="changeTtsVoice()" style="font-family:inherit; cursor:pointer;">
-            <optgroup label="Neural2 (推薦・最自然真人感)">
-              <option value="en-US-Neural2-F">美式女聲 (en-US-Neural2-F) - 預設溫暖</option>
-              <option value="en-US-Neural2-C">美式女聲 (en-US-Neural2-C) - 清晰知性</option>
-              <option value="en-US-Neural2-D">美式男聲 (en-US-Neural2-D) - 沉穩自然</option>
-              <option value="en-US-Neural2-J">美式男聲 (en-US-Neural2-J) - 年輕活力</option>
-              <option value="en-GB-Neural2-A">英式女聲 (en-GB-Neural2-A) - 倫敦口音</option>
-              <option value="en-GB-Neural2-B">英式男聲 (en-GB-Neural2-B) - 倫敦口音</option>
-              <option value="en-AU-Neural2-A">澳洲女聲 (en-AU-Neural2-A) - 澳洲口音</option>
-            </optgroup>
-            <optgroup label="WaveNet (高音質・每月免費額度較高)">
-              <option value="en-US-Wavenet-F">美式女聲 (en-US-Wavenet-F)</option>
-              <option value="en-US-Wavenet-D">美式男聲 (en-US-Wavenet-D)</option>
-              <option value="en-GB-Wavenet-A">英式女聲 (en-GB-Wavenet-A)</option>
-            </optgroup>
-            <optgroup label="Standard (標準合成音・最省額度)">
-              <option value="en-US-Standard-C">美式女聲 (en-US-Standard-C)</option>
-              <option value="en-US-Standard-D">美式男聲 (en-US-Standard-D)</option>
-            </optgroup>
-          </select>
-          <button class="btn-secondary" type="button" onclick="previewTtsVoice()" style="padding:7px 12px; white-space:nowrap;">🔊 試聽</button>
+
+        <div class="tts-filter-grid">
+          <div class="tts-field">
+            <label class="tts-field-label" for="ttsLangSelect">Language</label>
+            <select class="tts-select" id="ttsLangSelect" onchange="changeTtsLanguage()"></select>
+          </div>
+          <div class="tts-field">
+            <label class="tts-field-label" for="ttsAccentSelect">Accent / Region</label>
+            <select class="tts-select" id="ttsAccentSelect" onchange="changeTtsAccent()"></select>
+          </div>
         </div>
+
+        <div class="tts-field">
+          <div class="tts-field-label">
+            <label for="ttsVoiceSelect">Voice Model (Sorted by Cost: Low &rarr; High)</label>
+            <span id="ttsCatalogSource" style="font-weight:500;">Built-in catalog</span>
+          </div>
+          <div class="github-url-input-group">
+            <select class="tts-select" id="ttsVoiceSelect" onchange="changeTtsVoice()" style="flex:1; min-width:180px;"></select>
+            <button class="btn-secondary" type="button" onclick="refreshGoogleCloudVoices()" id="ttsRefreshBtn" title="Fetch all languages &amp; accents from Google Cloud TTS API" style="padding:7px 10px; white-space:nowrap;">↻ Sync Voices</button>
+            <button class="btn-secondary" type="button" onclick="previewTtsVoice()" style="padding:7px 12px; white-space:nowrap;">🔊 Preview</button>
+          </div>
+        </div>
+
+        <div class="tts-model-meta" id="ttsSelectedMeta">
+          <span class="tts-meta-item">Model: <strong>Neural2</strong></span>
+          <span class="tts-meta-item">Accent: <strong>en-US</strong></span>
+          <span class="tts-meta-item">Cost: <span class="tts-meta-cost">$16 / 1M chars (Free 1M/mo)</span></span>
+          <span class="tts-meta-item">Quality: <span class="tts-meta-quality">★★★★☆ Natural</span></span>
+        </div>
+
+        <details class="tts-pricing-details">
+          <summary>Cost &amp; Quality Reference (Sorted Low &rarr; High)</summary>
+          <table class="tts-pricing-table">
+            <thead>
+              <tr>
+                <th>Model Tier</th>
+                <th>Cost / 1M chars</th>
+                <th>Free Tier / mo</th>
+                <th>Quality</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Standard</strong></td>
+                <td>$4.00</td>
+                <td>4M chars</td>
+                <td>★★☆☆☆ Basic</td>
+              </tr>
+              <tr>
+                <td><strong>WaveNet</strong></td>
+                <td>$4.00</td>
+                <td>4M chars</td>
+                <td>★★★☆☆ High</td>
+              </tr>
+              <tr>
+                <td><strong>Neural2</strong></td>
+                <td>$16.00</td>
+                <td>1M chars</td>
+                <td>★★★★☆ Natural</td>
+              </tr>
+              <tr>
+                <td><strong>News / Casual / Polyglot</strong></td>
+                <td>$16.00</td>
+                <td>1M chars</td>
+                <td>★★★★☆ Expressive</td>
+              </tr>
+              <tr>
+                <td><strong>Chirp 3: HD / Chirp HD</strong></td>
+                <td>$30.00</td>
+                <td>1M chars</td>
+                <td>★★★★★ Ultra HD</td>
+              </tr>
+              <tr>
+                <td><strong>Studio</strong></td>
+                <td>$160.00</td>
+                <td>1M chars</td>
+                <td>★★★★★ Studio Pro</td>
+              </tr>
+            </tbody>
+          </table>
+        </details>
       </div>
 
       <!-- 資料來源同步區塊 -->
@@ -1261,55 +1436,55 @@
         <div class="github-sync-header">
           <span class="github-sync-title">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
-            從 GitHub 或 Google 試算表讀取
+            Load from GitHub or Google Sheets
           </span>
-          <span style="font-size:0.75rem; color:var(--text-muted);" id="githubFetchStatus">就緒</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);" id="githubFetchStatus">Ready</span>
         </div>
         <p style="font-size:0.78rem; color:var(--text-muted); line-height:1.4;">
-          您可以輸入 GitHub Raw CSV 網址，或直接貼上<strong>公開的 Google 試算表網址</strong>（請確保權限為「知道連結的人均可檢視」）：
+          Enter a GitHub Raw CSV URL or paste a <strong>public Google Sheets URL</strong> (make sure sharing is set to "Anyone with the link can view"):
         </p>
         <div class="github-url-input-group">
-          <input type="text" class="github-url-input" id="githubUrlInput" value="./vocabulary.csv" placeholder="例如：公開的 Google 試算表網址">
-          <button class="github-fetch-btn" type="button" onclick="fetchCustomUrl()">載入讀取</button>
+          <input type="text" class="github-url-input" id="githubUrlInput" value="./vocabulary.csv" placeholder="e.g. Public Google Sheets URL or Raw CSV URL">
+          <button class="github-fetch-btn" type="button" onclick="fetchCustomUrl()">Load</button>
         </div>
       </div>
 
       <div class="import-dropzone" onclick="document.getElementById('csvFileInput').click()">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
-        <span class="dropzone-title">手動上傳本機 CSV 檔案</span>
-        <span class="dropzone-sub">支援標準 UTF-8 編碼 CSV</span>
+        <span class="dropzone-title">Upload Local CSV File</span>
+        <span class="dropzone-sub">Supports standard UTF-8 encoded CSV</span>
         <input type="file" id="csvFileInput" accept=".csv,text/csv,text/plain" onchange="handleFileSelect(event)">
       </div>
 
       <div>
         <div class="paste-area-label">
-          <span>或直接貼上單字內容：</span>
-          <span style="font-size:0.75rem; color:var(--text-muted);">支援逗號 (CSV) 或 Tab 分隔</span>
+          <span>Or paste vocabulary content directly:</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);">Supports comma (CSV) or tab separated</span>
         </div>
-        <textarea class="paste-textarea" id="pasteInput" placeholder="單字,音標,詞性,中文釋義,例句,例句翻譯,相關詞,標籤
-例如：
-contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細審閱這份合約。,sign a contract,700分核心"></textarea>
+        <textarea class="paste-textarea" id="pasteInput" placeholder="Word,Phonetic,Part of Speech,Meaning,Example,Example Translation,Related Words,Tags
+Example:
+contract,['kantrækt],n.,a written or spoken agreement,Please review the contract carefully.,Please check the agreement carefully.,sign a contract,Business"></textarea>
       </div>
 
       <div class="import-mode-group">
-        <span style="font-weight:600;">匯入模式：</span>
+        <span style="font-weight:600;">Import Mode:</span>
         <label>
           <input type="radio" name="importMode" value="append" checked>
-          <span>追加合併 (保留目前已有單字)</span>
+          <span>Append &amp; Merge (keep existing words)</span>
         </label>
         <label>
           <input type="radio" name="importMode" value="replace">
-          <span>覆蓋替換 (清空並替換為新字庫)</span>
+          <span>Replace All (clear and overwrite deck)</span>
         </label>
       </div>
     </div>
     <div class="modal-footer">
       <div style="display:flex; gap:8px;">
-        <button class="btn-secondary" type="button" onclick="downloadTemplateCsv()">下載範本</button>
-        <button class="btn-secondary" type="button" onclick="exportVocabCSV()">備份匯出</button>
-        <button class="btn-danger" type="button" onclick="clearAllVocab()">清空字庫</button>
+        <button class="btn-secondary" type="button" onclick="downloadTemplateCsv()">Download Template</button>
+        <button class="btn-secondary" type="button" onclick="exportVocabCSV()">Export Backup</button>
+        <button class="btn-danger" type="button" onclick="clearAllVocab()">Clear Deck</button>
       </div>
-      <button class="btn-primary" type="button" onclick="processImport()">確認匯入</button>
+      <button class="btn-primary" type="button" onclick="processImport()">Import</button>
     </div>
   </div>
 </div>
@@ -1326,6 +1501,148 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
   const STORAGE_KEY_GITHUB_URL = 'toeic_github_url';
   const STORAGE_KEY_TTS_API_KEY = 'google_tts_api_key';
   const STORAGE_KEY_TTS_VOICE = 'google_tts_voice_en';
+  const STORAGE_KEY_TTS_LANG = 'google_tts_lang';
+  const STORAGE_KEY_TTS_ACCENT = 'google_tts_accent';
+
+  // Built-in Google Cloud TTS Voice Catalog (used when no API key is set or before live sync)
+  const DEFAULT_TTS_VOICES = [
+    // English - US, UK, AU, IN
+    { name: 'en-US-Standard-C', languageCode: 'en-US', ssmlGender: 'FEMALE' },
+    { name: 'en-US-Standard-D', languageCode: 'en-US', ssmlGender: 'MALE' },
+    { name: 'en-GB-Standard-A', languageCode: 'en-GB', ssmlGender: 'FEMALE' },
+    { name: 'en-GB-Standard-B', languageCode: 'en-GB', ssmlGender: 'MALE' },
+    { name: 'en-AU-Standard-A', languageCode: 'en-AU', ssmlGender: 'FEMALE' },
+    { name: 'en-AU-Standard-B', languageCode: 'en-AU', ssmlGender: 'MALE' },
+    { name: 'en-IN-Standard-A', languageCode: 'en-IN', ssmlGender: 'FEMALE' },
+    { name: 'en-IN-Standard-B', languageCode: 'en-IN', ssmlGender: 'MALE' },
+
+    { name: 'en-US-Wavenet-F', languageCode: 'en-US', ssmlGender: 'FEMALE' },
+    { name: 'en-US-Wavenet-D', languageCode: 'en-US', ssmlGender: 'MALE' },
+    { name: 'en-GB-Wavenet-A', languageCode: 'en-GB', ssmlGender: 'FEMALE' },
+    { name: 'en-GB-Wavenet-B', languageCode: 'en-GB', ssmlGender: 'MALE' },
+    { name: 'en-AU-Wavenet-A', languageCode: 'en-AU', ssmlGender: 'FEMALE' },
+    { name: 'en-AU-Wavenet-B', languageCode: 'en-AU', ssmlGender: 'MALE' },
+    { name: 'en-IN-Wavenet-A', languageCode: 'en-IN', ssmlGender: 'FEMALE' },
+    { name: 'en-IN-Wavenet-B', languageCode: 'en-IN', ssmlGender: 'MALE' },
+
+    { name: 'en-US-Neural2-F', languageCode: 'en-US', ssmlGender: 'FEMALE' },
+    { name: 'en-US-Neural2-C', languageCode: 'en-US', ssmlGender: 'FEMALE' },
+    { name: 'en-US-Neural2-D', languageCode: 'en-US', ssmlGender: 'MALE' },
+    { name: 'en-US-Neural2-J', languageCode: 'en-US', ssmlGender: 'MALE' },
+    { name: 'en-GB-Neural2-A', languageCode: 'en-GB', ssmlGender: 'FEMALE' },
+    { name: 'en-GB-Neural2-B', languageCode: 'en-GB', ssmlGender: 'MALE' },
+    { name: 'en-AU-Neural2-A', languageCode: 'en-AU', ssmlGender: 'FEMALE' },
+    { name: 'en-AU-Neural2-B', languageCode: 'en-AU', ssmlGender: 'MALE' },
+    { name: 'en-IN-Neural2-A', languageCode: 'en-IN', ssmlGender: 'FEMALE' },
+    { name: 'en-IN-Neural2-B', languageCode: 'en-IN', ssmlGender: 'MALE' },
+
+    { name: 'en-US-News-L', languageCode: 'en-US', ssmlGender: 'FEMALE' },
+    { name: 'en-US-News-N', languageCode: 'en-US', ssmlGender: 'MALE' },
+    { name: 'en-GB-News-G', languageCode: 'en-GB', ssmlGender: 'FEMALE' },
+    { name: 'en-US-Casual-K', languageCode: 'en-US', ssmlGender: 'MALE' },
+    { name: 'en-US-Polyglot-1', languageCode: 'en-US', ssmlGender: 'MALE' },
+
+    { name: 'en-US-Chirp3-HD-Aoede', languageCode: 'en-US', ssmlGender: 'FEMALE' },
+    { name: 'en-US-Chirp3-HD-Charon', languageCode: 'en-US', ssmlGender: 'MALE' },
+    { name: 'en-GB-Chirp3-HD-Aoede', languageCode: 'en-GB', ssmlGender: 'FEMALE' },
+    { name: 'en-AU-Chirp3-HD-Aoede', languageCode: 'en-AU', ssmlGender: 'FEMALE' },
+    { name: 'en-IN-Chirp3-HD-Aoede', languageCode: 'en-IN', ssmlGender: 'FEMALE' },
+
+    { name: 'en-US-Studio-O', languageCode: 'en-US', ssmlGender: 'FEMALE' },
+    { name: 'en-US-Studio-Q', languageCode: 'en-US', ssmlGender: 'MALE' },
+    { name: 'en-GB-Studio-C', languageCode: 'en-GB', ssmlGender: 'FEMALE' },
+    { name: 'en-GB-Studio-B', languageCode: 'en-GB', ssmlGender: 'MALE' },
+
+    // Japanese
+    { name: 'ja-JP-Standard-A', languageCode: 'ja-JP', ssmlGender: 'FEMALE' },
+    { name: 'ja-JP-Standard-C', languageCode: 'ja-JP', ssmlGender: 'MALE' },
+    { name: 'ja-JP-Wavenet-A', languageCode: 'ja-JP', ssmlGender: 'FEMALE' },
+    { name: 'ja-JP-Wavenet-C', languageCode: 'ja-JP', ssmlGender: 'MALE' },
+    { name: 'ja-JP-Neural2-B', languageCode: 'ja-JP', ssmlGender: 'FEMALE' },
+    { name: 'ja-JP-Neural2-C', languageCode: 'ja-JP', ssmlGender: 'MALE' },
+    { name: 'ja-JP-Chirp3-HD-Aoede', languageCode: 'ja-JP', ssmlGender: 'FEMALE' },
+
+    // Mandarin Chinese (TW & CN)
+    { name: 'cmn-TW-Standard-A', languageCode: 'cmn-TW', ssmlGender: 'FEMALE' },
+    { name: 'cmn-TW-Standard-C', languageCode: 'cmn-TW', ssmlGender: 'MALE' },
+    { name: 'cmn-TW-Wavenet-A', languageCode: 'cmn-TW', ssmlGender: 'FEMALE' },
+    { name: 'cmn-TW-Wavenet-C', languageCode: 'cmn-TW', ssmlGender: 'MALE' },
+    { name: 'cmn-CN-Standard-A', languageCode: 'cmn-CN', ssmlGender: 'FEMALE' },
+    { name: 'cmn-CN-Standard-B', languageCode: 'cmn-CN', ssmlGender: 'MALE' },
+    { name: 'cmn-CN-Wavenet-A', languageCode: 'cmn-CN', ssmlGender: 'FEMALE' },
+    { name: 'cmn-CN-Wavenet-B', languageCode: 'cmn-CN', ssmlGender: 'MALE' },
+    { name: 'cmn-CN-Chirp3-HD-Aoede', languageCode: 'cmn-CN', ssmlGender: 'FEMALE' },
+
+    // Cantonese
+    { name: 'yue-HK-Standard-A', languageCode: 'yue-HK', ssmlGender: 'FEMALE' },
+    { name: 'yue-HK-Standard-B', languageCode: 'yue-HK', ssmlGender: 'MALE' },
+
+    // Korean
+    { name: 'ko-KR-Standard-A', languageCode: 'ko-KR', ssmlGender: 'FEMALE' },
+    { name: 'ko-KR-Standard-C', languageCode: 'ko-KR', ssmlGender: 'MALE' },
+    { name: 'ko-KR-Wavenet-A', languageCode: 'ko-KR', ssmlGender: 'FEMALE' },
+    { name: 'ko-KR-Wavenet-C', languageCode: 'ko-KR', ssmlGender: 'MALE' },
+    { name: 'ko-KR-Neural2-A', languageCode: 'ko-KR', ssmlGender: 'FEMALE' },
+    { name: 'ko-KR-Neural2-C', languageCode: 'ko-KR', ssmlGender: 'MALE' },
+    { name: 'ko-KR-Chirp3-HD-Aoede', languageCode: 'ko-KR', ssmlGender: 'FEMALE' },
+
+    // Spanish (Spain & US)
+    { name: 'es-ES-Standard-A', languageCode: 'es-ES', ssmlGender: 'FEMALE' },
+    { name: 'es-ES-Wavenet-B', languageCode: 'es-ES', ssmlGender: 'MALE' },
+    { name: 'es-ES-Neural2-A', languageCode: 'es-ES', ssmlGender: 'FEMALE' },
+    { name: 'es-ES-Chirp3-HD-Aoede', languageCode: 'es-ES', ssmlGender: 'FEMALE' },
+    { name: 'es-ES-Studio-C', languageCode: 'es-ES', ssmlGender: 'FEMALE' },
+    { name: 'es-US-Standard-A', languageCode: 'es-US', ssmlGender: 'FEMALE' },
+    { name: 'es-US-Wavenet-B', languageCode: 'es-US', ssmlGender: 'MALE' },
+    { name: 'es-US-Neural2-A', languageCode: 'es-US', ssmlGender: 'FEMALE' },
+    { name: 'es-US-Chirp3-HD-Aoede', languageCode: 'es-US', ssmlGender: 'FEMALE' },
+    { name: 'es-US-Studio-B', languageCode: 'es-US', ssmlGender: 'MALE' },
+
+    // French (France & Canada)
+    { name: 'fr-FR-Standard-A', languageCode: 'fr-FR', ssmlGender: 'FEMALE' },
+    { name: 'fr-FR-Wavenet-B', languageCode: 'fr-FR', ssmlGender: 'MALE' },
+    { name: 'fr-FR-Neural2-A', languageCode: 'fr-FR', ssmlGender: 'FEMALE' },
+    { name: 'fr-FR-Chirp3-HD-Aoede', languageCode: 'fr-FR', ssmlGender: 'FEMALE' },
+    { name: 'fr-FR-Studio-A', languageCode: 'fr-FR', ssmlGender: 'FEMALE' },
+    { name: 'fr-CA-Standard-A', languageCode: 'fr-CA', ssmlGender: 'FEMALE' },
+    { name: 'fr-CA-Wavenet-B', languageCode: 'fr-CA', ssmlGender: 'MALE' },
+    { name: 'fr-CA-Neural2-A', languageCode: 'fr-CA', ssmlGender: 'FEMALE' },
+
+    // German
+    { name: 'de-DE-Standard-A', languageCode: 'de-DE', ssmlGender: 'FEMALE' },
+    { name: 'de-DE-Wavenet-B', languageCode: 'de-DE', ssmlGender: 'MALE' },
+    { name: 'de-DE-Neural2-A', languageCode: 'de-DE', ssmlGender: 'FEMALE' },
+    { name: 'de-DE-Chirp3-HD-Aoede', languageCode: 'de-DE', ssmlGender: 'FEMALE' },
+    { name: 'de-DE-Studio-B', languageCode: 'de-DE', ssmlGender: 'MALE' },
+
+    // Italian
+    { name: 'it-IT-Standard-A', languageCode: 'it-IT', ssmlGender: 'FEMALE' },
+    { name: 'it-IT-Wavenet-C', languageCode: 'it-IT', ssmlGender: 'MALE' },
+    { name: 'it-IT-Neural2-A', languageCode: 'it-IT', ssmlGender: 'FEMALE' },
+    { name: 'it-IT-Chirp3-HD-Aoede', languageCode: 'it-IT', ssmlGender: 'FEMALE' },
+
+    // Portuguese (Brazil & Portugal)
+    { name: 'pt-BR-Standard-A', languageCode: 'pt-BR', ssmlGender: 'FEMALE' },
+    { name: 'pt-BR-Wavenet-B', languageCode: 'pt-BR', ssmlGender: 'MALE' },
+    { name: 'pt-BR-Neural2-A', languageCode: 'pt-BR', ssmlGender: 'FEMALE' },
+    { name: 'pt-BR-Chirp3-HD-Aoede', languageCode: 'pt-BR', ssmlGender: 'FEMALE' },
+    { name: 'pt-PT-Standard-A', languageCode: 'pt-PT', ssmlGender: 'FEMALE' },
+    { name: 'pt-PT-Wavenet-B', languageCode: 'pt-PT', ssmlGender: 'MALE' }
+  ];
+
+  const TTS_PREVIEW_TEXT = {
+    en: 'Hello! This is a preview of the selected voice.',
+    ja: 'こんにちは。選択された音声のプレビューです。',
+    cmn: '你好，這是所選語音模型的試聽預覽。',
+    zh: '你好，這是所選語音模型的試聽預覽。',
+    yue: '你好，呢個係所選語音嘅試聽預覽。',
+    ko: '안녕하세요. 선택한 음성의 미리 듣기입니다.',
+    es: 'Hola, esta es una vista previa de la voz seleccionada.',
+    fr: 'Bonjour, ceci est un aperçu de la voix sélectionnée.',
+    de: 'Hallo, dies ist eine Vorschau der ausgewählten Stimme.',
+    it: 'Ciao, questa è un anteprima della voce selezionata.',
+    pt: 'Olá, esta é uma prévia da voz selecionada.'
+  };
 
   // State
   let allVocab = JSON.parse(localStorage.getItem(STORAGE_KEY_VOCAB) || '[]');
@@ -1336,7 +1653,11 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
     JSON.parse(localStorage.getItem(STORAGE_KEY_REVIEW) || '[]').map(w => String(w).trim().toLowerCase())
   );
   let ttsApiKey = (localStorage.getItem(STORAGE_KEY_TTS_API_KEY) || '').trim();
-  let ttsVoiceName = localStorage.getItem(STORAGE_KEY_TTS_VOICE) || 'en-US-Neural2-F';
+  let ttsLang = localStorage.getItem(STORAGE_KEY_TTS_LANG) || 'en';
+  let ttsAccent = localStorage.getItem(STORAGE_KEY_TTS_ACCENT) || 'all';
+  let ttsVoiceName = localStorage.getItem(STORAGE_KEY_TTS_VOICE) || 'en-US-Standard-C';
+  let ttsVoicesCatalog = DEFAULT_TTS_VOICES.slice();
+  let isLiveCatalogLoaded = false;
   const ttsAudioCache = new Map();
 
   let currentIndex = 0;
@@ -1398,13 +1719,15 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
       document.getElementById('githubUrlInput').value = savedUrl;
     }
 
-    // 初始化 Google Cloud TTS API Key 與語音選單狀態
+    // Initialize Google Cloud TTS API Key, language, accent, and cost-sorted voice selectors
     if (ttsApiKey) {
       document.getElementById('ttsApiKeyInput').value = ttsApiKey;
     }
-    const voiceSelect = document.getElementById('ttsVoiceSelect');
-    if (voiceSelect) voiceSelect.value = ttsVoiceName;
+    populateTtsLanguages();
     updateTtsStatusUI();
+    if (ttsApiKey) {
+      fetchGoogleCloudVoices(false);
+    }
 
     if (allVocab.length === 0) {
       await fetchVocabularyFile(document.getElementById('githubUrlInput').value || './vocabulary.csv', false);
@@ -1415,17 +1738,426 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
     }
   }
 
-  /* ---------------- Google Cloud TTS 設定與雙層語音引擎 ---------------- */
+  /* ---------------- Google Cloud TTS Multi-Language, All-Accent & Cost-Sorted Engine ---------------- */
+  const langDisplayNames = (typeof Intl !== 'undefined' && Intl.DisplayNames)
+    ? new Intl.DisplayNames(['en'], { type: 'language' })
+    : null;
+  const regionDisplayNames = (typeof Intl !== 'undefined' && Intl.DisplayNames)
+    ? new Intl.DisplayNames(['en'], { type: 'region' })
+    : null;
+
+  const CUSTOM_LANG_NAMES = {
+    cmn: 'Chinese (Mandarin)',
+    yue: 'Chinese (Cantonese)',
+    fil: 'Filipino',
+    nb: 'Norwegian Bokmål'
+  };
+
+  function getBaseLanguageCode(locale) {
+    return String(locale || 'en-US').split('-')[0].toLowerCase();
+  }
+
+  function getLanguageDisplayName(langBase) {
+    const code = String(langBase || '').toLowerCase();
+    if (CUSTOM_LANG_NAMES[code]) return `${CUSTOM_LANG_NAMES[code]} (${code})`;
+    try {
+      const name = langDisplayNames ? langDisplayNames.of(code) : null;
+      if (name && name.toLowerCase() !== code) {
+        return `${name} (${code})`;
+      }
+    } catch (_) {}
+    return code.toUpperCase();
+  }
+
+  function getAccentDisplayName(locale) {
+    const parts = String(locale || '').split('-');
+    const regionPart = parts.length >= 2 ? parts[parts.length - 1].toUpperCase() : '';
+    if (regionPart && /^[A-Z]{2}$/.test(regionPart)) {
+      try {
+        const regionName = regionDisplayNames ? regionDisplayNames.of(regionPart) : null;
+        if (regionName) return `${regionName} (${locale})`;
+      } catch (_) {}
+    }
+    return locale;
+  }
+
+  function getVoiceTierInfo(voiceName) {
+    const name = String(voiceName || '');
+    if (name.includes('Studio')) {
+      return {
+        key: 'Studio',
+        label: 'Studio',
+        costPerMillion: 160,
+        costText: '$160 / 1M chars',
+        freeTier: '1M/mo',
+        qualityStars: '★★★★★',
+        qualityLabel: 'Studio Pro',
+        sortOrder: 60
+      };
+    }
+    if (name.includes('Chirp3-HD')) {
+      return {
+        key: 'Chirp3-HD',
+        label: 'Chirp 3: HD',
+        costPerMillion: 30,
+        costText: '$30 / 1M chars',
+        freeTier: '1M/mo',
+        qualityStars: '★★★★★',
+        qualityLabel: 'Ultra HD',
+        sortOrder: 50
+      };
+    }
+    if (name.includes('Chirp-HD') || name.includes('Journey')) {
+      return {
+        key: 'Chirp-HD',
+        label: 'Chirp HD',
+        costPerMillion: 30,
+        costText: '$30 / 1M chars',
+        freeTier: '1M/mo',
+        qualityStars: '★★★★★',
+        qualityLabel: 'Ultra HD',
+        sortOrder: 51
+      };
+    }
+    if (name.includes('Polyglot')) {
+      return {
+        key: 'Polyglot',
+        label: 'Polyglot',
+        costPerMillion: 16,
+        costText: '$16 / 1M chars',
+        freeTier: '1M/mo',
+        qualityStars: '★★★★☆',
+        qualityLabel: 'Multilingual',
+        sortOrder: 42
+      };
+    }
+    if (name.includes('News')) {
+      return {
+        key: 'News',
+        label: 'News',
+        costPerMillion: 16,
+        costText: '$16 / 1M chars',
+        freeTier: '1M/mo',
+        qualityStars: '★★★★☆',
+        qualityLabel: 'Broadcast',
+        sortOrder: 40
+      };
+    }
+    if (name.includes('Casual')) {
+      return {
+        key: 'Casual',
+        label: 'Casual',
+        costPerMillion: 16,
+        costText: '$16 / 1M chars',
+        freeTier: '1M/mo',
+        qualityStars: '★★★★☆',
+        qualityLabel: 'Conversational',
+        sortOrder: 41
+      };
+    }
+    if (name.includes('Neural2')) {
+      return {
+        key: 'Neural2',
+        label: 'Neural2',
+        costPerMillion: 16,
+        costText: '$16 / 1M chars',
+        freeTier: '1M/mo',
+        qualityStars: '★★★★☆',
+        qualityLabel: 'Natural',
+        sortOrder: 30
+      };
+    }
+    if (name.includes('Wavenet')) {
+      return {
+        key: 'WaveNet',
+        label: 'WaveNet',
+        costPerMillion: 4,
+        costText: '$4 / 1M chars',
+        freeTier: '4M/mo',
+        qualityStars: '★★★☆☆',
+        qualityLabel: 'High',
+        sortOrder: 20
+      };
+    }
+    return {
+      key: 'Standard',
+      label: 'Standard',
+      costPerMillion: 4,
+      costText: '$4 / 1M chars',
+      freeTier: '4M/mo',
+      qualityStars: '★★☆☆☆',
+      qualityLabel: 'Basic',
+      sortOrder: 10
+    };
+  }
+
+  function formatGender(gender) {
+    if (gender === 'FEMALE') return 'Female';
+    if (gender === 'MALE') return 'Male';
+    if (gender === 'NEUTRAL') return 'Neutral';
+    return '';
+  }
+
+  function getSelectedVoiceObject() {
+    return ttsVoicesCatalog.find(v => v.name === ttsVoiceName) || null;
+  }
+
+  function getActiveLocaleCode() {
+    const voiceObj = getSelectedVoiceObject();
+    if (voiceObj && voiceObj.languageCode) return voiceObj.languageCode;
+    if (ttsAccent && ttsAccent !== 'all') return ttsAccent;
+    const parts = String(ttsVoiceName || '').split('-');
+    if (parts.length >= 2) return `${parts[0]}-${parts[1]}`;
+    return ttsLang || 'en-US';
+  }
+
+  function populateTtsLanguages() {
+    const langSelect = document.getElementById('ttsLangSelect');
+    if (!langSelect) return;
+
+    const langSet = new Set();
+    ttsVoicesCatalog.forEach(v => langSet.add(getBaseLanguageCode(v.languageCode)));
+    const languages = Array.from(langSet).sort((a, b) => {
+      if (a === 'en') return -1;
+      if (b === 'en') return 1;
+      return getLanguageDisplayName(a).localeCompare(getLanguageDisplayName(b));
+    });
+
+    langSelect.innerHTML = '';
+    languages.forEach(code => {
+      const opt = document.createElement('option');
+      opt.value = code;
+      opt.textContent = getLanguageDisplayName(code);
+      langSelect.appendChild(opt);
+    });
+
+    if (!langSet.has(ttsLang)) {
+      ttsLang = languages[0] || 'en';
+      localStorage.setItem(STORAGE_KEY_TTS_LANG, ttsLang);
+    }
+    langSelect.value = ttsLang;
+    populateTtsAccents();
+  }
+
+  function populateTtsAccents() {
+    const accentSelect = document.getElementById('ttsAccentSelect');
+    if (!accentSelect) return;
+
+    const accentsSet = new Set();
+    ttsVoicesCatalog.forEach(v => {
+      if (getBaseLanguageCode(v.languageCode) === ttsLang) {
+        accentsSet.add(v.languageCode);
+      }
+    });
+
+    const accents = Array.from(accentsSet).sort((a, b) =>
+      getAccentDisplayName(a).localeCompare(getAccentDisplayName(b))
+    );
+
+    accentSelect.innerHTML = '';
+    const allOpt = document.createElement('option');
+    allOpt.value = 'all';
+    allOpt.textContent = `All Accents (${accents.length})`;
+    accentSelect.appendChild(allOpt);
+
+    accents.forEach(locale => {
+      const opt = document.createElement('option');
+      opt.value = locale;
+      opt.textContent = getAccentDisplayName(locale);
+      accentSelect.appendChild(opt);
+    });
+
+    if (ttsAccent !== 'all' && !accentsSet.has(ttsAccent)) {
+      ttsAccent = 'all';
+      localStorage.setItem(STORAGE_KEY_TTS_ACCENT, ttsAccent);
+    }
+    accentSelect.value = ttsAccent;
+    populateTtsVoices();
+  }
+
+  function populateTtsVoices() {
+    const voiceSelect = document.getElementById('ttsVoiceSelect');
+    if (!voiceSelect) return;
+
+    const filtered = ttsVoicesCatalog.filter(v => {
+      if (getBaseLanguageCode(v.languageCode) !== ttsLang) return false;
+      if (ttsAccent !== 'all' && v.languageCode !== ttsAccent) return false;
+      return true;
+    });
+
+    // Sort strictly by cost (Low -> High), then tier order, then accent, then voice name
+    filtered.sort((a, b) => {
+      const tierA = getVoiceTierInfo(a.name);
+      const tierB = getVoiceTierInfo(b.name);
+      if (tierA.costPerMillion !== tierB.costPerMillion) {
+        return tierA.costPerMillion - tierB.costPerMillion;
+      }
+      if (tierA.sortOrder !== tierB.sortOrder) {
+        return tierA.sortOrder - tierB.sortOrder;
+      }
+      if (a.languageCode !== b.languageCode) {
+        return a.languageCode.localeCompare(b.languageCode);
+      }
+      return a.name.localeCompare(b.name);
+    });
+
+    // Group sorted voices by model tier
+    const tierGroups = new Map();
+    filtered.forEach(v => {
+      const tier = getVoiceTierInfo(v.name);
+      if (!tierGroups.has(tier.key)) {
+        tierGroups.set(tier.key, { tier, voices: [] });
+      }
+      tierGroups.get(tier.key).voices.push(v);
+    });
+
+    voiceSelect.innerHTML = '';
+    tierGroups.forEach(({ tier, voices }) => {
+      const optgroup = document.createElement('optgroup');
+      optgroup.label = `${tier.label} · ${tier.costText} (Free ${tier.freeTier}) · ${tier.qualityStars} ${tier.qualityLabel}`;
+      voices.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.name;
+        const genderLabel = formatGender(v.ssmlGender);
+        const accentPrefix = ttsAccent === 'all' ? `[${v.languageCode}] ` : '';
+        opt.textContent = `${accentPrefix}${v.name}${genderLabel ? ` (${genderLabel})` : ''}`;
+        optgroup.appendChild(opt);
+      });
+      voiceSelect.appendChild(optgroup);
+    });
+
+    const hasCurrent = filtered.some(v => v.name === ttsVoiceName);
+    if (!hasCurrent && filtered.length > 0) {
+      ttsVoiceName = filtered[0].name;
+      localStorage.setItem(STORAGE_KEY_TTS_VOICE, ttsVoiceName);
+    }
+    if (filtered.length > 0) {
+      voiceSelect.value = ttsVoiceName;
+    }
+
+    updateTtsSelectedMeta();
+    updateTtsStatusUI();
+  }
+
+  function updateTtsSelectedMeta() {
+    const metaEl = document.getElementById('ttsSelectedMeta');
+    const sourceEl = document.getElementById('ttsCatalogSource');
+    if (sourceEl) {
+      sourceEl.innerText = isLiveCatalogLoaded
+        ? `Live Google Cloud (${ttsVoicesCatalog.length} voices)`
+        : `Built-in catalog (${ttsVoicesCatalog.length} voices)`;
+    }
+    if (!metaEl) return;
+
+    const tier = getVoiceTierInfo(ttsVoiceName);
+    const locale = getActiveLocaleCode();
+    metaEl.innerHTML = `
+      <span class="tts-meta-item">Model: <strong>${tier.label}</strong></span>
+      <span class="tts-meta-item">Accent: <strong>${getAccentDisplayName(locale)}</strong></span>
+      <span class="tts-meta-item">Cost: <span class="tts-meta-cost">${tier.costText} (Free ${tier.freeTier})</span></span>
+      <span class="tts-meta-item">Quality: <span class="tts-meta-quality">${tier.qualityStars} ${tier.qualityLabel}</span></span>
+    `;
+  }
+
+  async function fetchGoogleCloudVoices(showNotification = false) {
+    if (!ttsApiKey) {
+      if (showNotification) {
+        alert('Please save a Google Cloud TTS API Key first to fetch all live voices.');
+      }
+      return false;
+    }
+
+    const refreshBtn = document.getElementById('ttsRefreshBtn');
+    if (refreshBtn) {
+      refreshBtn.disabled = true;
+      refreshBtn.innerText = 'Syncing...';
+    }
+
+    try {
+      const response = await fetch(`https://texttospeech.googleapis.com/v1/voices?key=${encodeURIComponent(ttsApiKey)}`);
+      const data = await response.json();
+      if (!response.ok || !Array.isArray(data.voices)) {
+        throw new Error((data.error && data.error.message) || `HTTP ${response.status}`);
+      }
+
+      const flattened = [];
+      const seen = new Set();
+      data.voices.forEach(voice => {
+        const codes = Array.isArray(voice.languageCodes) && voice.languageCodes.length > 0
+          ? voice.languageCodes
+          : [String(voice.name || '').split('-').slice(0, 2).join('-') || 'en-US'];
+
+        codes.forEach(code => {
+          const uniqueKey = `${code}__${voice.name}`;
+          if (seen.has(uniqueKey)) return;
+          seen.add(uniqueKey);
+          flattened.push({
+            name: voice.name,
+            languageCode: code,
+            ssmlGender: voice.ssmlGender || ''
+          });
+        });
+      });
+
+      if (flattened.length > 0) {
+        ttsVoicesCatalog = flattened;
+        isLiveCatalogLoaded = true;
+        populateTtsLanguages();
+        if (showNotification) {
+          showToast(`Loaded ${flattened.length} voices across all languages & accents!`);
+        }
+      }
+      return true;
+    } catch (err) {
+      console.warn('Failed to fetch Google Cloud TTS voices list:', err);
+      if (showNotification) {
+        showToast(`Could not fetch voices list: ${err.message}`);
+      }
+      return false;
+    } finally {
+      if (refreshBtn) {
+        refreshBtn.disabled = false;
+        refreshBtn.innerText = '↻ Sync Voices';
+      }
+    }
+  }
+
+  function refreshGoogleCloudVoices() {
+    fetchGoogleCloudVoices(true);
+  }
+
   function updateTtsStatusUI() {
     const statusEl = document.getElementById('ttsApiStatus');
     if (!statusEl) return;
     if (ttsApiKey) {
-      statusEl.innerText = `✓ 已啟用 (${ttsVoiceName})`;
+      const tier = getVoiceTierInfo(ttsVoiceName);
+      statusEl.innerText = `✓ Active (${ttsVoiceName} · ${tier.costText})`;
       statusEl.style.color = 'var(--green)';
     } else {
-      statusEl.innerText = '未設定 (使用預設語音)';
+      statusEl.innerText = 'Not set (Using default voice)';
       statusEl.style.color = 'var(--text-muted)';
     }
+  }
+
+  function changeTtsLanguage() {
+    const langSelect = document.getElementById('ttsLangSelect');
+    if (!langSelect) return;
+    ttsLang = langSelect.value;
+    ttsAccent = 'all';
+    localStorage.setItem(STORAGE_KEY_TTS_LANG, ttsLang);
+    localStorage.setItem(STORAGE_KEY_TTS_ACCENT, ttsAccent);
+    populateTtsAccents();
+    showToast(`Language set to: ${getLanguageDisplayName(ttsLang)}`);
+  }
+
+  function changeTtsAccent() {
+    const accentSelect = document.getElementById('ttsAccentSelect');
+    if (!accentSelect) return;
+    ttsAccent = accentSelect.value;
+    localStorage.setItem(STORAGE_KEY_TTS_ACCENT, ttsAccent);
+    populateTtsVoices();
+    const label = ttsAccent === 'all' ? 'All Accents' : getAccentDisplayName(ttsAccent);
+    showToast(`Accent set to: ${label}`);
   }
 
   function changeTtsVoice() {
@@ -1433,25 +2165,29 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
     if (!selectEl) return;
     ttsVoiceName = selectEl.value;
     localStorage.setItem(STORAGE_KEY_TTS_VOICE, ttsVoiceName);
+    updateTtsSelectedMeta();
     updateTtsStatusUI();
-    showToast(`已切換語音為：${ttsVoiceName}`);
+    const tier = getVoiceTierInfo(ttsVoiceName);
+    showToast(`Voice: ${ttsVoiceName} (${tier.costText} · ${tier.qualityLabel})`);
   }
 
   function previewTtsVoice() {
-    playEnglishTTS('Hello! This is a preview of the selected voice.');
+    const sample = TTS_PREVIEW_TEXT[ttsLang] || TTS_PREVIEW_TEXT.en;
+    playEnglishTTS(sample);
   }
 
-  function saveTtsApiKey() {
+  async function saveTtsApiKey() {
     const inputVal = document.getElementById('ttsApiKeyInput').value.trim();
     if (!inputVal) {
-      alert('請先輸入有效的 Google Cloud TTS API Key！');
+      alert('Please enter a valid Google Cloud TTS API Key.');
       return;
     }
     ttsApiKey = inputVal;
     localStorage.setItem(STORAGE_KEY_TTS_API_KEY, ttsApiKey);
     ttsAudioCache.clear();
     updateTtsStatusUI();
-    showToast('已儲存 Google Cloud TTS 金鑰！');
+    showToast('Google Cloud TTS API Key saved! Syncing all voices...');
+    await fetchGoogleCloudVoices(true);
   }
 
   function clearTtsApiKey() {
@@ -1459,8 +2195,11 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
     localStorage.removeItem(STORAGE_KEY_TTS_API_KEY);
     document.getElementById('ttsApiKeyInput').value = '';
     ttsAudioCache.clear();
+    ttsVoicesCatalog = DEFAULT_TTS_VOICES.slice();
+    isLiveCatalogLoaded = false;
+    populateTtsLanguages();
     updateTtsStatusUI();
-    showToast('已清除金鑰，回復使用預設語音');
+    showToast('API Key cleared. Reverted to default voice.');
   }
 
   function stopCurrentAudio() {
@@ -1475,15 +2214,24 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
   }
 
   function playFallbackEnglishTTS(text) {
-    const ttsUrl = `https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=en&q=${encodeURIComponent(text)}`;
+    const locale = getActiveLocaleCode();
+    const translateLang = locale.toLowerCase().startsWith('cmn-tw')
+      ? 'zh-TW'
+      : locale.toLowerCase().startsWith('cmn')
+        ? 'zh-CN'
+        : locale.toLowerCase().startsWith('yue')
+          ? 'zh-TW'
+          : getBaseLanguageCode(locale) || 'en';
+
+    const ttsUrl = `https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=${encodeURIComponent(translateLang)}&q=${encodeURIComponent(text)}`;
     const audio = new Audio(ttsUrl);
     currentAudio = audio;
 
     audio.play().catch(err => {
-      console.warn('Google 翻譯串流失敗，退回系統內建語音:', err);
+      console.warn('Google Translate TTS stream failed; falling back to system speech:', err);
       if ('speechSynthesis' in window) {
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'en-US';
+        utterance.lang = locale || 'en-US';
         utterance.rate = 0.9;
         window.speechSynthesis.speak(utterance);
       }
@@ -1496,13 +2244,13 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
 
     stopCurrentAudio();
 
-    // 若未設定 API Key，直接使用預設語音
+    // If no API key is configured, use the free default fallback voice
     if (!ttsApiKey) {
       playFallbackEnglishTTS(cleanText);
       return;
     }
 
-    // 檢查記憶體快取 (綁定目前選取的聲音名稱)
+    // Check in-memory audio cache (keyed by voice name + text)
     const cacheKey = `${ttsVoiceName}_${cleanText}`;
     if (ttsAudioCache.has(cacheKey)) {
       const audio = new Audio(`data:audio/mp3;base64,${ttsAudioCache.get(cacheKey)}`);
@@ -1511,10 +2259,13 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
       return;
     }
 
-    // 自動從聲音名稱擷取語言代碼 (例如 en-US, en-GB, en-AU)
-    const langCode = ttsVoiceName.split('-').slice(0, 2).join('-') || 'en-US';
+    const langCode = getActiveLocaleCode();
+    const audioConfig = { audioEncoding: 'MP3' };
+    if (!ttsVoiceName.includes('Journey')) {
+      audioConfig.speakingRate = 0.95;
+    }
 
-    // 呼叫官方 Google Cloud Text-to-Speech API
+    // Call official Google Cloud Text-to-Speech API
     try {
       const response = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(ttsApiKey)}`, {
         method: 'POST',
@@ -1522,7 +2273,7 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
         body: JSON.stringify({
           input: { text: cleanText },
           voice: { languageCode: langCode, name: ttsVoiceName },
-          audioConfig: { audioEncoding: 'MP3', speakingRate: 0.95 }
+          audioConfig
         })
       });
 
@@ -1536,8 +2287,8 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
       currentAudio = audio;
       await audio.play();
     } catch (err) {
-      console.warn('Google Cloud TTS 呼叫失敗，自動切換為預設語音:', err);
-      showToast('Cloud TTS 無法連線或金鑰無效，已改用預設語音');
+      console.warn('Google Cloud TTS request failed; falling back to default voice:', err);
+      showToast('Cloud TTS unavailable or invalid key; using default voice.');
       playFallbackEnglishTTS(cleanText);
     }
   }
@@ -1564,40 +2315,167 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
     }
   }
 
-  /* ---------------- Fetch Engine (支援 Google Sheets 自動轉換) ---------------- */
+  /* ---------------- Fetch Engine (Supports Google Sheets & CSV with JSONP CORS Fallback) ---------------- */
+  function extractGoogleSheetInfo(rawUrl) {
+    const url = String(rawUrl || '').trim();
+    const gidMatch = url.match(/[#?&]gid=(\d+)/);
+    const gid = gidMatch ? gidMatch[1] : null;
+
+    // 1. "Publish to web" URL: /spreadsheets/(u/0/)?d/e/2PACX-.../pubhtml or /pub
+    const pubMatch = url.match(/docs\.google\.com\/(?:a\/[^/]+\/)?spreadsheets\/(?:u\/\d+\/)?d\/e\/([a-zA-Z0-9-_]+)/);
+    if (pubMatch) {
+      return { type: 'published', pubId: pubMatch[1], gid };
+    }
+
+    // 2. Standard Google Sheets URL: /spreadsheets/(u/0/)?d/<SHEET_ID>/...
+    const stdMatch = url.match(/docs\.google\.com\/(?:a\/[^/]+\/)?spreadsheets\/(?:u\/\d+\/)?d\/(?!e\/)([a-zA-Z0-9-_]+)/);
+    if (stdMatch) {
+      return { type: 'standard', sheetId: stdMatch[1], gid: gid || '0' };
+    }
+
+    return null;
+  }
+
+  function isHeaderRow(firstCell) {
+    const val = String(firstCell || '').trim().toLowerCase();
+    return val.includes('單字') || val === 'word' || val.includes('(word)') || val === 'vocabulary';
+  }
+
+  function fetchGoogleSheetViaJsonp(sheetId, gid) {
+    return new Promise((resolve, reject) => {
+      const cbName = `__gvizCb_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
+      const script = document.createElement('script');
+      let settled = false;
+
+      const cleanup = () => {
+        if (script.parentNode) script.parentNode.removeChild(script);
+        try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+      };
+
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(new Error('Google Sheets request timed out.'));
+      }, 12000);
+
+      window[cbName] = function(response) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        cleanup();
+
+        if (!response || response.status === 'error' || !response.table) {
+          const msg = (response && response.errors && response.errors[0] && response.errors[0].detailed_message)
+            || 'Google Sheets returned an error. Ensure sharing is set to "Anyone with the link can view".';
+          reject(new Error(msg));
+          return;
+        }
+
+        const table = response.table;
+        const rows = [];
+
+        // Include cols labels if Google promoted the first data row into headers
+        const colLabels = (table.cols || []).map(c => (c && c.label ? String(c.label).trim() : ''));
+        const nonEmptyLabels = colLabels.filter(Boolean);
+        if (nonEmptyLabels.length >= 2 && !isHeaderRow(colLabels[0])) {
+          rows.push(colLabels);
+        }
+
+        (table.rows || []).forEach(r => {
+          if (!r || !Array.isArray(r.c)) return;
+          const cells = r.c.map(cell => {
+            if (!cell) return '';
+            if (cell.f !== undefined && cell.f !== null) return String(cell.f).trim();
+            if (cell.v !== undefined && cell.v !== null) return String(cell.v).trim();
+            return '';
+          });
+          if (cells.length >= 2 && cells[0].length > 0) {
+            rows.push(cells);
+          }
+        });
+
+        const parsed = [];
+        for (let i = 0; i < rows.length; i++) {
+          const tokens = rows[i];
+          if (i === 0 && isHeaderRow(tokens[0])) continue;
+          if (tokens.length >= 2 && tokens[0].trim().length > 0) {
+            parsed.push({
+              word: tokens[0].trim(),
+              phonetic: tokens[1] || '',
+              pos: tokens[2] || '',
+              meaning: tokens[3] || '',
+              example: tokens[4] || '',
+              example_zh: tokens[5] || '',
+              related: tokens[6] || '',
+              tag: tokens[7] || 'Imported'
+            });
+          }
+        }
+        resolve(parsed);
+      };
+
+      script.onerror = function() {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        cleanup();
+        reject(new Error('Could not load Google Sheet. Make sure sharing is set to "Anyone with the link can view".'));
+      };
+
+      script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?gid=${encodeURIComponent(gid || '0')}&tqx=responseHandler:${cbName}`;
+      document.head.appendChild(script);
+    });
+  }
+
   async function fetchVocabularyFile(rawUrl, isUserTriggered = true) {
     const statusLabel = document.getElementById('githubFetchStatus');
-    if (statusLabel) statusLabel.innerText = "連線讀取中...";
+    if (statusLabel) statusLabel.innerText = "Loading...";
 
     try {
-      let processUrl = rawUrl;
-      
-      const sheetMatch = rawUrl.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-      if (sheetMatch) {
-        const sheetId = sheetMatch[1];
-        const gidMatch = rawUrl.match(/[?&]gid=(\d+)/);
-        const gid = gidMatch ? gidMatch[1] : '0';
-        processUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&gid=${gid}`;
+      const sheetInfo = extractGoogleSheetInfo(rawUrl);
+      let processUrl = rawUrl.trim();
+      let parsed = [];
+
+      if (sheetInfo && sheetInfo.type === 'published') {
+        const gidPart = sheetInfo.gid ? `&gid=${sheetInfo.gid}&single=true` : '';
+        processUrl = `https://docs.google.com/spreadsheets/d/e/${sheetInfo.pubId}/pub?output=csv${gidPart}`;
+      } else if (sheetInfo && sheetInfo.type === 'standard') {
+        processUrl = `https://docs.google.com/spreadsheets/d/${sheetInfo.sheetId}/gviz/tq?tqx=out:csv&gid=${sheetInfo.gid}`;
       }
 
       const fetchUrl = processUrl.includes('?') ? `${processUrl}&_t=${Date.now()}` : `${processUrl}?_t=${Date.now()}`;
-      const response = await fetch(fetchUrl);
 
-      if (!response.ok) {
-        throw new Error(`HTTP 錯誤：${response.status}`);
+      let fetchFailedErr = null;
+      try {
+        const response = await fetch(fetchUrl);
+        if (!response.ok) {
+          throw new Error(`HTTP Error: ${response.status}`);
+        }
+
+        const csvText = await response.text();
+        const textTrimmed = csvText.trim();
+        if (textTrimmed.startsWith('<!DOCTYPE') || textTrimmed.startsWith('<html') || textTrimmed.includes('og:type content=Google Docs')) {
+          throw new Error("Fetched content is an HTML page instead of CSV data. Please ensure Google Sheets sharing is set to 'Anyone with the link can view'.");
+        }
+
+        parsed = parseCSVText(csvText);
+      } catch (err) {
+        fetchFailedErr = err;
+        // Fallback to Google Visualization JSONP for standard Google Sheets URLs (bypasses CORS / file:// restrictions)
+        if (sheetInfo && sheetInfo.type === 'standard') {
+          console.warn('Direct CSV fetch failed, retrying via Google Visualization JSONP:', err);
+          parsed = await fetchGoogleSheetViaJsonp(sheetInfo.sheetId, sheetInfo.gid);
+          fetchFailedErr = null;
+        }
       }
 
-      const csvText = await response.text();
-      
-      const textTrimmed = csvText.trim();
-      if (textTrimmed.startsWith('<!DOCTYPE') || textTrimmed.startsWith('<html') || textTrimmed.includes('og:type content=Google Docs')) {
-         throw new Error("抓取到的內容為網頁 (HTML) 而非單字。請確認 Google 試算表共用權限已設為「知道連結的人均可檢視」。");
+      if (fetchFailedErr) {
+        throw fetchFailedErr;
       }
-
-      const parsed = parseCSVText(csvText);
 
       if (parsed.length === 0) {
-        throw new Error("CSV 內容為空或無法辨識有效單字格式");
+        throw new Error("CSV content is empty or not in a valid vocabulary format.");
       }
 
       const modeRadio = document.querySelector('input[name="importMode"]:checked');
@@ -1619,19 +2497,23 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
       renderCard();
       updateStats();
 
-      if (statusLabel) statusLabel.innerText = `成功載入 ${parsed.length} 字`;
-      showToast(`成功讀取 ${parsed.length} 個單字！目前字庫共 ${allVocab.length} 字`);
+      if (statusLabel) statusLabel.innerText = `Loaded ${parsed.length} words`;
+      showToast(`Loaded ${parsed.length} words! Total in deck: ${allVocab.length}`);
 
       if (isUserTriggered) {
         closeImportModal();
       }
       return true;
     } catch (err) {
-      console.warn("無法自動讀取來源:", err);
-      if (statusLabel) statusLabel.innerText = "讀取失敗";
+      console.warn("Unable to fetch source automatically:", err);
+      if (statusLabel) statusLabel.innerText = "Load failed";
       
       if (isUserTriggered) {
-        alert(`讀取失敗：${err.message}`);
+        const isNetworkErr = /NetworkError|Failed to fetch|Load failed/i.test(String(err.message || ''));
+        const hint = isNetworkErr
+          ? '\n\nTroubleshooting:\n1. In Google Sheets, click Share → General access → "Anyone with the link" (Viewer).\n2. Or use File → Share → Publish to web → CSV and paste that link.\n3. Check that you are connected to the internet and not blocked by a firewall/ad-blocker.'
+          : '';
+        alert(`Load failed: ${err.message}${hint}`);
       } else {
         renderCard();
         updateStats();
@@ -1648,7 +2530,7 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
   function fetchCustomUrl() {
     const url = document.getElementById('githubUrlInput').value.trim();
     if (!url) {
-      alert("請輸入有效的 CSV 或 Google 試算表網址！");
+      alert("Please enter a valid CSV or Google Sheets URL.");
       return;
     }
     fetchVocabularyFile(url, true);
@@ -1719,12 +2601,12 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
     const btn = document.getElementById('reverseBtn');
     if (isReversed) {
       btn.classList.add('active');
-      btn.querySelector('span').innerText = '中 ➔ 英';
-      showToast('已切換為「中 ➔ 英」反轉模式');
+      btn.querySelector('span').innerText = 'Def ➔ Word';
+      showToast('Switched to "Def ➔ Word" reverse mode');
     } else {
       btn.classList.remove('active');
-      btn.querySelector('span').innerText = '英 ➔ 中';
-      showToast('已切換為「英 ➔ 中」標準模式');
+      btn.querySelector('span').innerText = 'Word ➔ Def';
+      showToast('Switched to "Word ➔ Def" standard mode');
     }
     resetFlip();
     renderCard();
@@ -1732,21 +2614,21 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
 
   function toggleShuffle() {
     if (allVocab.length === 0) {
-      showToast('目前尚無單字可供洗牌');
+      showToast('No cards available to shuffle');
       return;
     }
     isShuffled = !isShuffled;
     const btn = document.getElementById('shuffleBtn');
     if (isShuffled) {
       btn.classList.add('active');
-      btn.querySelector('span').innerText = '已隨機 (還原)';
+      btn.querySelector('span').innerText = 'Shuffled (Reset)';
       shuffleArray(displayedIndices);
-      showToast('已隨機打亂單字卡順序');
+      showToast('Cards shuffled');
     } else {
       btn.classList.remove('active');
-      btn.querySelector('span').innerText = '隨機打亂';
+      btn.querySelector('span').innerText = 'Shuffle';
       updateFilterList();
-      showToast('已還原為原本排序');
+      showToast('Restored original order');
     }
     currentIndex = 0;
     resetFlip();
@@ -1774,11 +2656,11 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
     if (allVocab.length === 0) {
       emptyView.style.display = "flex";
       frontContent.style.display = "none";
-      document.getElementById('emptyTitle').innerText = "目前字庫尚無單字";
+      document.getElementById('emptyTitle').innerText = "No vocabulary loaded yet";
       document.getElementById('emptyBtnGroup').style.display = "flex";
       document.getElementById('cardCounter').innerText = "0 / 0";
       document.getElementById('progressBar').style.width = "0%";
-      document.getElementById('currentStatusText').innerText = "字庫空空如也";
+      document.getElementById('currentStatusText').innerText = "Deck is empty";
       updateStats();
       return;
     }
@@ -1786,15 +2668,15 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
     if (displayedIndices.length === 0) {
       emptyView.style.display = "flex";
       frontContent.style.display = "none";
-      document.getElementById('emptyTitle').innerText = "🎉 本分類無單字！";
+      document.getElementById('emptyTitle').innerText = "🎉 No cards in this category!";
       
-      const filterNames = { unlearned: '未學習', review: '待複習', mastered: '已掌握', all: '全部' };
-      document.getElementById('emptyDesc').innerText = `太棒了！「${filterNames[currentFilter] || ''}」清單中目前沒有單字。您可以點擊上方其他分類標籤繼續練習。`;
+      const filterNames = { unlearned: 'Unlearned', review: 'Review', mastered: 'Mastered', all: 'All' };
+      document.getElementById('emptyDesc').innerText = `Great job! There are currently no cards in "${filterNames[currentFilter] || ''}". Select another tab above to continue studying.`;
       document.getElementById('emptyBtnGroup').style.display = "none";
       
       document.getElementById('cardCounter').innerText = "0 / 0";
       document.getElementById('progressBar').style.width = "100%";
-      document.getElementById('currentStatusText').innerText = "本分類已完成";
+      document.getElementById('currentStatusText').innerText = "Category complete";
       updateStats();
       return;
     }
@@ -1818,7 +2700,7 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
       frontWordEl.classList.remove('is-reversed-front');
       frontPhoneticRow.style.display = 'flex';
       document.getElementById('frontPhonetic').innerText = item.phonetic || '';
-      frontHintEl.innerText = '點擊卡片或下方「翻轉卡片」按鈕檢視釋義與例句';
+      frontHintEl.innerText = 'Click the "Flip Card" button below to view the definition and example';
 
       backWordEl.classList.remove('is-reversed-back');
       backMeaningEl.classList.remove('is-reversed-back');
@@ -1827,14 +2709,14 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
       frontWordEl.innerText = item.meaning || '';
       frontWordEl.classList.add('is-reversed-front');
       frontPhoneticRow.style.display = 'none';
-      frontHintEl.innerText = '點擊卡片或下方「翻轉卡片」按鈕檢視英文單字與例句';
+      frontHintEl.innerText = 'Click the "Flip Card" button below to view the English word and example';
 
       backWordEl.classList.add('is-reversed-back');
       backMeaningEl.classList.add('is-reversed-back');
     }
 
     document.getElementById('frontPos').innerText = item.pos || '';
-    document.getElementById('cardTag').innerText = item.tag || '多益單字';
+    document.getElementById('cardTag').innerText = item.tag || 'Vocabulary';
 
     const isReview = reviewSet.has(k);
     document.getElementById('starBtn').classList.toggle('active', isReview);
@@ -1872,7 +2754,7 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
     document.getElementById('cardCounter').innerText = `${currentNum} / ${total}`;
     const pct = Math.round((currentNum / total) * 100);
     document.getElementById('progressBar').style.width = `${pct}%`;
-    document.getElementById('currentStatusText').innerText = `目前進度 ${pct}% (第 ${currentNum} 張)`;
+    document.getElementById('currentStatusText').innerText = `Progress ${pct}% (Card ${currentNum})`;
 
     updateStats();
   }
@@ -1883,7 +2765,7 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
     document.getElementById('countUnlearned').innerText = stats.unlearned;
     document.getElementById('countReview').innerText = stats.review;
     document.getElementById('countMastered').innerText = stats.mastered;
-    document.getElementById('deckStatText').innerText = `已掌握 ${stats.mastered} · 待複習 ${stats.review} · 未學習 ${stats.unlearned}`;
+    document.getElementById('deckStatText').innerText = `Mastered ${stats.mastered} · Review ${stats.review} · Unlearned ${stats.unlearned}`;
   }
 
   function handleCardClick(e) {
@@ -1930,11 +2812,11 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
     
     if (reviewSet.has(k)) {
       reviewSet.delete(k);
-      showToast(`已從待複習清單移除：${item.word}`);
+      showToast(`Removed from Review: ${item.word}`);
     } else {
       reviewSet.add(k);
       masteredSet.delete(k);
-      showToast(`已加入待複習清單：${item.word}`);
+      showToast(`Added to Review: ${item.word}`);
     }
     
     saveLearningState();
@@ -1960,11 +2842,11 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
     if (status === 'mastered') {
       masteredSet.add(k);
       reviewSet.delete(k);
-      showToast(`已掌握：${item.word}`);
+      showToast(`Mastered: ${item.word}`);
     } else if (status === 'review') {
       reviewSet.add(k);
       masteredSet.delete(k);
-      showToast(`待複習：${item.word}`);
+      showToast(`Marked for Review: ${item.word}`);
     }
 
     saveLearningState();
@@ -1982,7 +2864,7 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
 
   function resetProgress() {
     if (allVocab.length === 0) return;
-    if (confirm('確定要清除所有已掌握與待複習標記嗎？（單字資料不會被刪除）')) {
+    if (confirm('Reset all Mastered and Review progress? (Your vocabulary list will not be deleted.)')) {
       masteredSet.clear();
       reviewSet.clear();
       saveLearningState();
@@ -1990,16 +2872,16 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
       currentIndex = 0;
       renderCard();
       updateStats();
-      showToast('已重置所有單字的記憶狀態');
+      showToast('Learning progress has been reset');
     }
   }
 
   function clearAllVocab() {
     if (allVocab.length === 0) {
-      showToast('字庫目前已經是空的了');
+      showToast('Deck is already empty');
       return;
     }
-    if (confirm(`⚠️ 警告：確定要清空全部 ${allVocab.length} 個單字嗎？此動作無法復原！`)) {
+    if (confirm(`⚠️ Warning: Clear all ${allVocab.length} words from the deck? This cannot be undone!`)) {
       allVocab = [];
       masteredSet.clear();
       reviewSet.clear();
@@ -2010,7 +2892,7 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
       renderCard();
       updateStats();
       closeImportModal();
-      showToast('已清空全部字庫');
+      showToast('Deck cleared');
     }
   }
 
@@ -2023,7 +2905,7 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
     const textToCopy = allVocab[displayedIndices[currentIndex]].word;
     if (!textToCopy) return;
     navigator.clipboard.writeText(textToCopy).then(() => {
-      showToast(`📋 已複製：${textToCopy}`);
+      showToast(`📋 Copied: ${textToCopy}`);
     });
   }
 
@@ -2036,7 +2918,7 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
     const textToCopy = (allVocab[displayedIndices[currentIndex]].example || '').trim();
     if (!textToCopy) return;
     navigator.clipboard.writeText(textToCopy).then(() => {
-      showToast('📋 已複製例句！');
+      showToast('📋 Example sentence copied!');
     });
   }
 
@@ -2062,7 +2944,7 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
     reader.onload = function(e) {
       const text = e.target.result;
       document.getElementById('pasteInput').value = text;
-      showToast(`檔案已載入：${file.name}，請點選「確認匯入」`);
+      showToast(`File loaded: ${file.name}. Click "Import" to confirm.`);
     };
     reader.readAsText(file, 'UTF-8');
   }
@@ -2108,7 +2990,7 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
           example: tokens[4] || '',
           example_zh: tokens[5] || '',
           related: tokens[6] || '',
-          tag: tokens[7] || '匯入字庫'
+          tag: tokens[7] || 'Imported'
         });
       }
     }
@@ -2118,13 +3000,13 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
   function processImport() {
     const rawText = document.getElementById('pasteInput').value.trim();
     if (!rawText) {
-      alert('請先貼上單字內容或選取 CSV 檔案！');
+      alert('Please paste vocabulary content or select a CSV file first.');
       return;
     }
 
     const parsed = parseCSVText(rawText);
     if (parsed.length === 0) {
-      alert('無法解析任何有效單字，請檢查格式是否包含「單字,音標,詞性,中文」！');
+      alert('Could not parse any valid entries. Please check the format: "Word,Phonetic,Part of Speech,Meaning".');
       return;
     }
 
@@ -2149,29 +3031,29 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
     updateStats();
     closeImportModal();
     document.getElementById('pasteInput').value = '';
-    showToast(`成功匯入 ${parsed.length} 個單字！目前字庫總計 ${allVocab.length} 字`);
+    showToast(`Imported ${parsed.length} words! Total in deck: ${allVocab.length}`);
   }
 
   function downloadTemplateCsv() {
-    const sample = `"單字 (Word)","KK音標 (Phonetic)","詞性 (Part of Speech)","中文釋義 (Meaning)","例句 (Example)","例句翻譯 (Example Translation)","相關詞彙 (Related Words)","分類標籤 (Tags)"
-"negotiate","[nı'goʃı,et]","v.","談判，協商","We have been negotiating with them for two weeks.","我們已經和他們談判了兩星期。","negotiation (n.) 談判；negotiator (n.) 談判專家","新多益700分-商務"
-"revenue","['rɛvə,nju]","n.","收益，營業額","The company's annual revenue increased by 20%.","這家公司的年營業額增長了百分之二十。","income (n.) 收入；profit (n.) 利潤","新多益700分-財務"`;
+    const sample = `"Word","Phonetic","Part of Speech","Meaning","Example","Example Translation","Related Words","Tags"
+"negotiate","[nı'goʃı,et]","v.","to discuss formally to reach an agreement","We have been negotiating with them for two weeks.","We have been discussing terms with them for two weeks.","negotiation (n.); negotiator (n.)","Business"
+"revenue","['rɛvə,nju]","n.","income generated from business operations","The company's annual revenue increased by 20%.","The company's yearly income grew by 20%.","income (n.); profit (n.)","Finance"`;
     
     const blob = new Blob(["\uFEFF" + sample], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "TOEIC_Vocabulary_Template.csv";
+    link.download = "Vocabulary_Template.csv";
     link.click();
-    showToast('已下載 CSV 範本');
+    showToast('CSV template downloaded');
   }
 
   function exportVocabCSV() {
     if (allVocab.length === 0) {
-      showToast('目前字庫是空的，無可匯出資料');
+      showToast('Deck is empty; nothing to export');
       return;
     }
 
-    let csvContent = "單字 (Word),KK音標 (Phonetic),詞性 (Part of Speech),中文釋義 (Meaning),例句 (Example),例句翻譯 (Example Translation),相關詞彙 (Related Words),分類標籤 (Tags)\n";
+    let csvContent = "Word,Phonetic,Part of Speech,Meaning,Example,Example Translation,Related Words,Tags\n";
     allVocab.forEach(item => {
       const escape = (text) => `"${(text || '').replace(/"/g, '""')}"`;
       csvContent += `${escape(item.word)},${escape(item.phonetic)},${escape(item.pos)},${escape(item.meaning)},${escape(item.example)},${escape(item.example_zh)},${escape(item.related)},${escape(item.tag)}\n`;
@@ -2180,9 +3062,9 @@ contract,['kantrækt],n.,合約,Please review the contract carefully.,請仔細�
     const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `TOEIC_Vocabulary_Backup_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `Vocabulary_Backup_${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
-    showToast(`已備份匯出 ${allVocab.length} 個單字！`);
+    showToast(`Exported ${allVocab.length} words!`);
   }
 
   // Run
