@@ -1361,7 +1361,7 @@
           <span style="font-size:0.75rem; font-weight:600; color:var(--text-muted);" id="ttsApiStatus">Not set (Using default voice)</span>
         </div>
         <p style="font-size:0.78rem; color:var(--text-muted); line-height:1.4;">
-          Enter a Google Cloud API Key to fetch all supported languages, accents, and cloud voice models. Leave blank to use the free default voice:
+          Enter a Google Cloud API Key to fetch all supported languages and cloud voice models. Leave blank to use the free default voice:
         </p>
         <div class="github-url-input-group">
           <input type="password" class="github-url-input" id="ttsApiKeyInput" placeholder="Paste Google Cloud API Key (AIza...)" autocomplete="off">
@@ -1369,15 +1369,9 @@
           <button class="btn-secondary" type="button" onclick="clearTtsApiKey()" style="padding:7px 10px;">Clear</button>
         </div>
 
-        <div class="tts-filter-grid">
-          <div class="tts-field">
-            <label class="tts-field-label" for="ttsLangSelect">Language</label>
-            <select class="tts-select" id="ttsLangSelect" onchange="changeTtsLanguage()"></select>
-          </div>
-          <div class="tts-field">
-            <label class="tts-field-label" for="ttsAccentSelect">Accent / Region</label>
-            <select class="tts-select" id="ttsAccentSelect" onchange="changeTtsAccent()"></select>
-          </div>
+        <div class="tts-field">
+          <label class="tts-field-label" for="ttsLangSelect">Language</label>
+          <select class="tts-select" id="ttsLangSelect" onchange="changeTtsLanguage()"></select>
         </div>
 
         <div class="tts-field">
@@ -1387,7 +1381,7 @@
           </div>
           <div class="github-url-input-group">
             <select class="tts-select" id="ttsVoiceSelect" onchange="changeTtsVoice()" style="flex:1; min-width:180px;"></select>
-            <button class="btn-secondary" type="button" onclick="refreshGoogleCloudVoices()" id="ttsRefreshBtn" title="Fetch all languages &amp; accents from Google Cloud TTS API" style="padding:7px 10px; white-space:nowrap;">↻ Sync Voices</button>
+            <button class="btn-secondary" type="button" onclick="refreshGoogleCloudVoices()" id="ttsRefreshBtn" title="Fetch all languages &amp; voices from Google Cloud TTS API" style="padding:7px 10px; white-space:nowrap;">↻ Sync Voices</button>
             <button class="btn-secondary" type="button" onclick="previewTtsVoice()" style="padding:7px 12px; white-space:nowrap;">🔊 Preview</button>
           </div>
         </div>
@@ -1406,7 +1400,6 @@
 
         <div class="tts-model-meta" id="ttsSelectedMeta">
           <span class="tts-meta-item">Model: <strong>WaveNet</strong></span>
-          <span class="tts-meta-item">Accent: <strong>en-US</strong></span>
           <span class="tts-meta-item">Cost: <span class="tts-meta-cost">$4 / 1M chars (Free 4M/mo)</span></span>
           <span class="tts-meta-item">Quality: <span class="tts-meta-quality">★★★☆☆ High</span></span>
         </div>
@@ -1529,7 +1522,6 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   const STORAGE_KEY_TTS_API_KEY = 'google_tts_api_key';
   const STORAGE_KEY_TTS_VOICE = 'google_tts_voice_en';
   const STORAGE_KEY_TTS_LANG = 'google_tts_lang';
-  const STORAGE_KEY_TTS_ACCENT = 'google_tts_accent';
   const STORAGE_KEY_TTS_RATE = 'google_tts_rate';
 
   // Built-in Google Cloud TTS Voice Catalog (excludes Standard; used when no API key is set or before live sync)
@@ -1653,7 +1645,6 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   );
   let ttsApiKey = (localStorage.getItem(STORAGE_KEY_TTS_API_KEY) || '').trim();
   let ttsLang = localStorage.getItem(STORAGE_KEY_TTS_LANG) || 'en';
-  let ttsAccent = localStorage.getItem(STORAGE_KEY_TTS_ACCENT) || 'all';
   let ttsVoiceName = localStorage.getItem(STORAGE_KEY_TTS_VOICE) || 'en-US-Wavenet-F';
   let ttsSpeakingRate = parseFloat(localStorage.getItem(STORAGE_KEY_TTS_RATE) || '1.0');
   if (Number.isNaN(ttsSpeakingRate) || ttsSpeakingRate < 0.5 || ttsSpeakingRate > 2.0) {
@@ -1742,12 +1733,9 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     }
   }
 
-  /* ---------------- Google Cloud TTS Multi-Language, All-Accent & Cost-Sorted Engine ---------------- */
+  /* ---------------- Google Cloud TTS Multi-Language & Cost-Sorted Engine ---------------- */
   const langDisplayNames = (typeof Intl !== 'undefined' && Intl.DisplayNames)
     ? new Intl.DisplayNames(['en'], { type: 'language' })
-    : null;
-  const regionDisplayNames = (typeof Intl !== 'undefined' && Intl.DisplayNames)
-    ? new Intl.DisplayNames(['en'], { type: 'region' })
     : null;
 
   const CUSTOM_LANG_NAMES = {
@@ -1771,18 +1759,6 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       }
     } catch (_) {}
     return code.toUpperCase();
-  }
-
-  function getAccentDisplayName(locale) {
-    const parts = String(locale || '').split('-');
-    const regionPart = parts.length >= 2 ? parts[parts.length - 1].toUpperCase() : '';
-    if (regionPart && /^[A-Z]{2}$/.test(regionPart)) {
-      try {
-        const regionName = regionDisplayNames ? regionDisplayNames.of(regionPart) : null;
-        if (regionName) return `${regionName} (${locale})`;
-      } catch (_) {}
-    }
-    return locale;
   }
 
   function getVoiceTierInfo(voiceName) {
@@ -1909,7 +1885,6 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   function getActiveLocaleCode() {
     const voiceObj = getSelectedVoiceObject();
     if (voiceObj && voiceObj.languageCode) return voiceObj.languageCode;
-    if (ttsAccent && ttsAccent !== 'all') return ttsAccent;
     const parts = String(ttsVoiceName || '').split('-');
     if (parts.length >= 2) return `${parts[0]}-${parts[1]}`;
     return ttsLang || 'en-US';
@@ -1940,42 +1915,6 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       localStorage.setItem(STORAGE_KEY_TTS_LANG, ttsLang);
     }
     langSelect.value = ttsLang;
-    populateTtsAccents();
-  }
-
-  function populateTtsAccents() {
-    const accentSelect = document.getElementById('ttsAccentSelect');
-    if (!accentSelect) return;
-
-    const accentsSet = new Set();
-    ttsVoicesCatalog.forEach(v => {
-      if (getBaseLanguageCode(v.languageCode) === ttsLang) {
-        accentsSet.add(v.languageCode);
-      }
-    });
-
-    const accents = Array.from(accentsSet).sort((a, b) =>
-      getAccentDisplayName(a).localeCompare(getAccentDisplayName(b))
-    );
-
-    accentSelect.innerHTML = '';
-    const allOpt = document.createElement('option');
-    allOpt.value = 'all';
-    allOpt.textContent = `All Accents (${accents.length})`;
-    accentSelect.appendChild(allOpt);
-
-    accents.forEach(locale => {
-      const opt = document.createElement('option');
-      opt.value = locale;
-      opt.textContent = getAccentDisplayName(locale);
-      accentSelect.appendChild(opt);
-    });
-
-    if (ttsAccent !== 'all' && !accentsSet.has(ttsAccent)) {
-      ttsAccent = 'all';
-      localStorage.setItem(STORAGE_KEY_TTS_ACCENT, ttsAccent);
-    }
-    accentSelect.value = ttsAccent;
     populateTtsVoices();
   }
 
@@ -1986,11 +1925,10 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     const filtered = ttsVoicesCatalog.filter(v => {
       if (getVoiceTierInfo(v.name).key === 'Standard') return false;
       if (getBaseLanguageCode(v.languageCode) !== ttsLang) return false;
-      if (ttsAccent !== 'all' && v.languageCode !== ttsAccent) return false;
       return true;
     });
 
-    // Sort strictly by cost (Low -> High), then tier order, then accent, then voice name
+    // Sort strictly by cost (Low -> High), then tier order, then locale, then voice name
     filtered.sort((a, b) => {
       const tierA = getVoiceTierInfo(a.name);
       const tierB = getVoiceTierInfo(b.name);
@@ -2024,8 +1962,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
         const opt = document.createElement('option');
         opt.value = v.name;
         const genderLabel = formatGender(v.ssmlGender);
-        const accentPrefix = ttsAccent === 'all' ? `[${v.languageCode}] ` : '';
-        opt.textContent = `${accentPrefix}${v.name}${genderLabel ? ` (${genderLabel})` : ''}`;
+        opt.textContent = `[${v.languageCode}] ${v.name}${genderLabel ? ` (${genderLabel})` : ''}`;
         optgroup.appendChild(opt);
       });
       voiceSelect.appendChild(optgroup);
@@ -2055,10 +1992,8 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     if (!metaEl) return;
 
     const tier = getVoiceTierInfo(ttsVoiceName);
-    const locale = getActiveLocaleCode();
     metaEl.innerHTML = `
       <span class="tts-meta-item">Model: <strong>${tier.label}</strong></span>
-      <span class="tts-meta-item">Accent: <strong>${getAccentDisplayName(locale)}</strong></span>
       <span class="tts-meta-item">Cost: <span class="tts-meta-cost">${tier.costText} (Free ${tier.freeTier})</span></span>
       <span class="tts-meta-item">Quality: <span class="tts-meta-quality">${tier.qualityStars} ${tier.qualityLabel}</span></span>
     `;
@@ -2110,7 +2045,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
         isLiveCatalogLoaded = true;
         populateTtsLanguages();
         if (showNotification) {
-          showToast(`Loaded ${flattened.length} voices across all languages & accents!`);
+          showToast(`Loaded ${flattened.length} voices across all languages!`);
         }
       }
       return true;
@@ -2149,21 +2084,9 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     const langSelect = document.getElementById('ttsLangSelect');
     if (!langSelect) return;
     ttsLang = langSelect.value;
-    ttsAccent = 'all';
     localStorage.setItem(STORAGE_KEY_TTS_LANG, ttsLang);
-    localStorage.setItem(STORAGE_KEY_TTS_ACCENT, ttsAccent);
-    populateTtsAccents();
-    showToast(`Language set to: ${getLanguageDisplayName(ttsLang)}`);
-  }
-
-  function changeTtsAccent() {
-    const accentSelect = document.getElementById('ttsAccentSelect');
-    if (!accentSelect) return;
-    ttsAccent = accentSelect.value;
-    localStorage.setItem(STORAGE_KEY_TTS_ACCENT, ttsAccent);
     populateTtsVoices();
-    const label = ttsAccent === 'all' ? 'All Accents' : getAccentDisplayName(ttsAccent);
-    showToast(`Accent set to: ${label}`);
+    showToast(`Language set to: ${getLanguageDisplayName(ttsLang)}`);
   }
 
   function changeTtsVoice() {
