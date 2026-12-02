@@ -1485,7 +1485,9 @@
 
 <div class="toast" id="toastMsg"></div>
 
-<script>
+<script type="module">
+  import { createDeck } from '../shared/deck.js';
+
   // ==========================================
   // 1. Storage Keys & Default Config
   // ==========================================
@@ -1525,39 +1527,87 @@
   ];
 
   // ==========================================
-  // 3. Application State
+  // 3. Application State & Deck Instances
   // ==========================================
   let appMode = localStorage.getItem(STORE_APP_MODE) || 'kana'; // 'kana' or 'vocab'
-  let isFlipped = false;
   let toastTimer = null;
   let currentAudio = null;
   let ttsApiKey = (localStorage.getItem(STORE_TTS_API_KEY) || '').trim();
   let ttsVoiceName = localStorage.getItem(STORE_TTS_VOICE) || 'ja-JP-Neural2-B';
   const ttsAudioCache = new Map();
 
-  // --- Kana State ---
-  let kanaMasteredSet = new Set(JSON.parse(localStorage.getItem(STORE_KANA_MASTERED) || '[]'));
-  let kanaReviewSet = new Set(JSON.parse(localStorage.getItem(STORE_KANA_REVIEW) || '[]'));
-  let activeChars = new Set(['hira']);
-  let activeSounds = new Set(['seion']);
-  let kanaStatusFilter = 'all';
-  let isKanaShuffled = false;
-  let isKanaReversed = false;
-  let kanaDeck = [];
-  let kanaIndex = 0;
-
-  // --- Vocab State ---
-  let allVocab = JSON.parse(localStorage.getItem(STORE_VOCAB_LIST) || '[]');
-  let vocabMasteredSet = new Set(JSON.parse(localStorage.getItem(STORE_VOCAB_MASTERED) || '[]'));
-  let vocabReviewSet = new Set(JSON.parse(localStorage.getItem(STORE_VOCAB_REVIEW) || '[]'));
-  let vocabFilter = 'all';
-  let isVocabShuffled = false;
-  let isVocabReversed = false;
-  let vocabDisplayedIndices = [];
-  let vocabIndex = 0;
+  // Kana candidate pool toggles (kept outside the Deck module)
+  const activeChars = new Set(['hira']);
+  const activeSounds = new Set(['seion']);
 
   function getWordKey(word) {
     return String(word || '').trim().toLowerCase();
+  }
+
+  function buildKanaCandidateCards() {
+    const candidateCards = [];
+    const soundNames = { seion: '清音', dakuon: '濁音', yoon: '拗音' };
+
+    kanaDb.forEach(item => {
+      if (activeSounds.has(item.type)) {
+        if (activeChars.has('hira')) {
+          candidateCards.push({
+            id: `hira_${item.romaji}`,
+            front: item.hira,
+            backRomaji: item.romaji,
+            backAltChar: item.kata,
+            tag: `平假名 - ${soundNames[item.type]}`,
+            altLabel: '對應片假名'
+          });
+        }
+        if (activeChars.has('kata')) {
+          candidateCards.push({
+            id: `kata_${item.romaji}`,
+            front: item.kata,
+            backRomaji: item.romaji,
+            backAltChar: item.hira,
+            tag: `片假名 - ${soundNames[item.type]}`,
+            altLabel: '對應平假名'
+          });
+        }
+      }
+    });
+
+    return candidateCards;
+  }
+
+  const kanaDeck = createDeck({
+    cards: buildKanaCandidateCards(),
+    getCardKey: (card) => card.id,
+    mastered: JSON.parse(localStorage.getItem(STORE_KANA_MASTERED) || '[]'),
+    review: JSON.parse(localStorage.getItem(STORE_KANA_REVIEW) || '[]')
+  });
+
+  const vocabDeck = createDeck({
+    cards: JSON.parse(localStorage.getItem(STORE_VOCAB_LIST) || '[]'),
+    getCardKey: (card) => getWordKey(card.word),
+    mastered: JSON.parse(localStorage.getItem(STORE_VOCAB_MASTERED) || '[]').map(getWordKey),
+    review: JSON.parse(localStorage.getItem(STORE_VOCAB_REVIEW) || '[]').map(getWordKey)
+  });
+
+  function getActiveDeck() {
+    return appMode === 'kana' ? kanaDeck : vocabDeck;
+  }
+
+  function syncFlipUI() {
+    document.getElementById('flashcard').classList.toggle('is-flipped', getActiveDeck().isFlipped);
+  }
+
+  function syncVocabShuffleUI() {
+    const btn = document.getElementById('vocabShuffleBtn');
+    if (!btn) return;
+    if (vocabDeck.isShuffled) {
+      btn.classList.add('active');
+      btn.querySelector('span').innerText = '已隨機 (還原)';
+    } else {
+      btn.classList.remove('active');
+      btn.querySelector('span').innerText = '隨機打亂';
+    }
   }
 
   // ==========================================
@@ -1582,11 +1632,8 @@
     if (voiceSelect) voiceSelect.value = ttsVoiceName;
     updateTtsStatusUI();
 
-    buildKanaDeck();
-    updateVocabFilterList();
-
     // 若單字庫為空，嘗試載入預設或已存的來源
-    if (allVocab.length === 0) {
+    if (vocabDeck.totalCount === 0) {
       const targetUrl = document.getElementById('githubUrlInput').value || './vocabulary.csv';
       await fetchVocabularyFile(targetUrl, false);
     }
@@ -1611,7 +1658,7 @@
     document.getElementById('kanaBackWrapper').style.display = mode === 'kana' ? 'flex' : 'none';
     document.getElementById('vocabBackWrapper').style.display = mode === 'vocab' ? 'flex' : 'none';
 
-    resetFlip();
+    getActiveDeck().resetFlip();
     renderCard();
     updateStats();
 
@@ -1638,15 +1685,8 @@
     toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
   }
 
-  function shuffleArray(array) {
-    for (let i = array.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [array[i], array[j]] = [array[j], array[i]];
-    }
-  }
-
   // ==========================================
-  // 5. Mode A: 50 Sounds (Kana) Logic
+  // 5. Mode A: 50 Sounds (Kana) Controls
   // ==========================================
   function toggleKanaOption(group, val) {
     const set = group === 'char' ? activeChars : activeSounds;
@@ -1658,21 +1698,28 @@
     document.querySelectorAll(`#kanaControlsSection .toggle-btn[data-group="${group}"]`).forEach(btn => {
       btn.classList.toggle('active', set.has(btn.dataset.val));
     });
-    buildKanaDeck();
+    kanaDeck.setCards(buildKanaCandidateCards());
+    if (appMode === 'kana') {
+      renderCard();
+      updateStats();
+    }
   }
 
   function toggleKanaStatus(val) {
-    kanaStatusFilter = val;
+    kanaDeck.setFilter(val);
     document.querySelectorAll('#kanaControlsSection .toggle-btn[data-group="status"]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.val === val);
     });
-    buildKanaDeck();
+    if (appMode === 'kana') {
+      renderCard();
+      updateStats();
+    }
   }
 
   function toggleKanaReverse() {
-    isKanaReversed = !isKanaReversed;
+    kanaDeck.toggleReverse();
     const btn = document.getElementById('kanaReverseBtn');
-    if (isKanaReversed) {
+    if (kanaDeck.isReversed) {
       btn.classList.add('active');
       btn.style.color = "var(--accent)";
       btn.style.borderColor = "var(--accent)";
@@ -1685,14 +1732,17 @@
       btn.innerText = "⇄ 假名 ➔ 羅馬音";
       showToast('已切換為「假名 ➔ 羅馬音」標準模式');
     }
-    resetFlip();
     renderCard();
   }
 
   function toggleKanaShuffle() {
-    isKanaShuffled = !isKanaShuffled;
+    if (kanaDeck.visibleCount === 0 && !kanaDeck.isShuffled) {
+      showToast('目前分類無卡片可供隨機排序');
+      return;
+    }
+    kanaDeck.toggleShuffle();
     const btn = document.getElementById('kanaShuffleBtn');
-    if (isKanaShuffled) {
+    if (kanaDeck.isShuffled) {
       btn.classList.add('active');
       btn.style.color = "var(--accent)";
       btn.style.borderColor = "var(--accent)";
@@ -1703,109 +1753,26 @@
       btn.style.borderColor = "var(--border-color)";
       showToast('已還原預設排序');
     }
-    buildKanaDeck();
-  }
-
-  function buildKanaDeck() {
-    let tempDeck = [];
-    const soundNames = { seion: '清音', dakuon: '濁音', yoon: '拗音' };
-
-    kanaDb.forEach(item => {
-      if (activeSounds.has(item.type)) {
-        if (activeChars.has('hira')) {
-          tempDeck.push({
-            id: `hira_${item.romaji}`,
-            front: item.hira,
-            backRomaji: item.romaji,
-            backAltChar: item.kata,
-            tag: `平假名 - ${soundNames[item.type]}`,
-            altLabel: '對應片假名'
-          });
-        }
-        if (activeChars.has('kata')) {
-          tempDeck.push({
-            id: `kata_${item.romaji}`,
-            front: item.kata,
-            backRomaji: item.romaji,
-            backAltChar: item.hira,
-            tag: `片假名 - ${soundNames[item.type]}`,
-            altLabel: '對應平假名'
-          });
-        }
-      }
-    });
-
-    kanaDeck = tempDeck.filter(card => {
-      if (kanaStatusFilter === 'all') return true;
-      const isM = kanaMasteredSet.has(card.id);
-      const isR = kanaReviewSet.has(card.id);
-      if (kanaStatusFilter === 'mastered') return isM;
-      if (kanaStatusFilter === 'review') return isR;
-      if (kanaStatusFilter === 'unlearned') return !isM && !isR;
-      return true;
-    });
-
-    if (isKanaShuffled) {
-      shuffleArray(kanaDeck);
-    }
-
-    kanaIndex = 0;
-    if (appMode === 'kana') {
-      resetFlip();
-      renderCard();
-      updateStats();
-    }
+    renderCard();
+    updateStats();
   }
 
   // ==========================================
-  // 6. Mode B: Japanese Vocabulary Logic
+  // 6. Mode B: Japanese Vocabulary Controls
   // ==========================================
-  function updateVocabFilterList() {
-    vocabDisplayedIndices = [];
-    for (let i = 0; i < allVocab.length; i++) {
-      const k = getWordKey(allVocab[i].word);
-      if (vocabFilter === 'all') {
-        vocabDisplayedIndices.push(i);
-      } else if (vocabFilter === 'unlearned') {
-        if (!vocabMasteredSet.has(k) && !vocabReviewSet.has(k)) {
-          vocabDisplayedIndices.push(i);
-        }
-      } else if (vocabFilter === 'review') {
-        if (vocabReviewSet.has(k)) {
-          vocabDisplayedIndices.push(i);
-        }
-      } else if (vocabFilter === 'mastered') {
-        if (vocabMasteredSet.has(k)) {
-          vocabDisplayedIndices.push(i);
-        }
-      }
-    }
-
-    if (isVocabShuffled) {
-      shuffleArray(vocabDisplayedIndices);
-    }
-
-    if (vocabIndex >= vocabDisplayedIndices.length) {
-      vocabIndex = 0;
-    }
-  }
-
   function setVocabFilter(filterType) {
-    vocabFilter = filterType;
+    vocabDeck.setFilter(filterType);
     document.querySelectorAll('#vocabControlsSection .tab-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.vfilter === filterType);
     });
-    updateVocabFilterList();
-    vocabIndex = 0;
-    resetFlip();
     renderCard();
     updateStats();
   }
 
   function toggleVocabReverse() {
-    isVocabReversed = !isVocabReversed;
+    vocabDeck.toggleReverse();
     const btn = document.getElementById('vocabReverseBtn');
-    if (isVocabReversed) {
+    if (vocabDeck.isReversed) {
       btn.classList.add('active');
       btn.querySelector('span').innerText = '中 ➔ 日';
       showToast('已切換為「中 ➔ 日」反轉模式');
@@ -1814,45 +1781,39 @@
       btn.querySelector('span').innerText = '日 ➔ 中';
       showToast('已切換為「日 ➔ 中」標準模式');
     }
-    resetFlip();
     renderCard();
   }
 
   function toggleVocabShuffle() {
-    if (allVocab.length === 0) {
+    if (vocabDeck.totalCount === 0) {
       showToast('目前尚無單字可供洗牌');
       return;
     }
-    isVocabShuffled = !isVocabShuffled;
-    const btn = document.getElementById('vocabShuffleBtn');
-    if (isVocabShuffled) {
-      btn.classList.add('active');
-      btn.querySelector('span').innerText = '已隨機 (還原)';
-      shuffleArray(vocabDisplayedIndices);
-      showToast('已隨機打亂單字卡順序');
-    } else {
-      btn.classList.remove('active');
-      btn.querySelector('span').innerText = '隨機打亂';
-      updateVocabFilterList();
-      showToast('已還原為原本排序');
+    if (vocabDeck.visibleCount === 0 && !vocabDeck.isShuffled) {
+      showToast('目前分類無單字可供洗牌');
+      return;
     }
-    vocabIndex = 0;
-    resetFlip();
+    vocabDeck.toggleShuffle();
+    syncVocabShuffleUI();
+    showToast(vocabDeck.isShuffled ? '已隨機打亂單字卡順序' : '已還原為原本排序');
     renderCard();
+    updateStats();
   }
 
   // ==========================================
   // 7. Unified Rendering & Stats
   // ==========================================
   function renderCard() {
-    resetFlip();
+    syncFlipUI();
 
+    const deck = getActiveDeck();
+    const card = deck.currentCard;
     const emptyView = document.getElementById('emptyStateView');
     const frontWrapper = document.getElementById('frontActiveWrapper');
     const emptyBtnGroup = document.getElementById('emptyBtnGroup');
 
     if (appMode === 'kana') {
-      if (kanaDeck.length === 0) {
+      if (!card) {
         emptyView.style.display = 'flex';
         frontWrapper.style.display = 'none';
         emptyBtnGroup.style.display = 'none';
@@ -1864,12 +1825,11 @@
       emptyView.style.display = 'none';
       frontWrapper.style.display = 'flex';
 
-      const card = kanaDeck[kanaIndex];
       const frontCharEl = document.getElementById('kanaFrontChar');
       const backRomajiEl = document.getElementById('kanaBackRomaji');
       const frontHint = document.getElementById('frontHint');
 
-      if (!isKanaReversed) {
+      if (!deck.isReversed) {
         frontCharEl.innerText = card.front;
         frontCharEl.classList.remove('is-reversed-front');
         frontHint.innerText = '點擊下方「翻轉卡片」按鈕檢視羅馬拼音與發音';
@@ -1887,13 +1847,13 @@
 
       document.getElementById('cardTag').innerText = card.tag;
       document.getElementById('kanaBackTag').innerText = `${card.tag} (${card.backRomaji})`;
-      document.getElementById('starBtn').classList.toggle('active', kanaReviewSet.has(card.id));
+      document.getElementById('starBtn').classList.toggle('active', deck.isCurrentInReview);
       document.getElementById('kanaBackAltLabel').innerText = card.altLabel;
       document.getElementById('kanaBackAltChar').innerText = card.backAltChar;
 
     } else {
       // Vocab Mode
-      if (allVocab.length === 0) {
+      if (deck.totalCount === 0) {
         emptyView.style.display = 'flex';
         frontWrapper.style.display = 'none';
         emptyBtnGroup.style.display = 'flex';
@@ -1902,21 +1862,18 @@
         return;
       }
 
-      if (vocabDisplayedIndices.length === 0) {
+      if (!card) {
         emptyView.style.display = 'flex';
         frontWrapper.style.display = 'none';
         emptyBtnGroup.style.display = 'none';
         const filterNames = { unlearned: '未學習', review: '待複習', mastered: '已掌握', all: '全部' };
         document.getElementById('emptyTitle').innerText = '🎉 本分類無單字！';
-        document.getElementById('emptyDesc').innerText = `太棒了！「${filterNames[vocabFilter] || ''}」清單中目前沒有單字。您可以點擊上方其他分類標籤繼續練習。`;
+        document.getElementById('emptyDesc').innerText = `太棒了！「${filterNames[deck.filter] || ''}」清單中目前沒有單字。您可以點擊上方其他分類標籤繼續練習。`;
         return;
       }
 
       emptyView.style.display = 'none';
       frontWrapper.style.display = 'flex';
-
-      const item = allVocab[vocabDisplayedIndices[vocabIndex]];
-      const k = getWordKey(item.word);
 
       const frontWordEl = document.getElementById('vocabFrontWord');
       const frontCopyBtn = document.getElementById('vocabFrontCopyBtn');
@@ -1924,9 +1881,9 @@
       const backWordEl = document.getElementById('vocabBackWord');
       const backMeaningEl = document.getElementById('vocabBackMeaning');
 
-      if (!isVocabReversed) {
+      if (!deck.isReversed) {
         // 標準模式：日 ➔ 中 (正面僅顯示日文單字與詞性，不顯示假名/羅馬音與發音)
-        frontWordEl.innerText = item.word || '';
+        frontWordEl.innerText = card.word || '';
         frontWordEl.classList.remove('is-reversed-front');
         if (frontCopyBtn) frontCopyBtn.style.display = 'inline-flex';
         frontHintEl.innerText = '點擊下方「翻轉卡片」按鈕檢視讀音、中文釋義與例句';
@@ -1935,7 +1892,7 @@
         backMeaningEl.classList.remove('is-reversed-back');
       } else {
         // 反轉模式：中 ➔ 日 (正面僅顯示中文釋義與詞性)
-        frontWordEl.innerText = item.meaning || '';
+        frontWordEl.innerText = card.meaning || '';
         frontWordEl.classList.add('is-reversed-front');
         if (frontCopyBtn) frontCopyBtn.style.display = 'none';
         frontHintEl.innerText = '點擊下方「翻轉卡片」按鈕檢視日語單字、讀音與例句';
@@ -1945,38 +1902,38 @@
       }
 
       const posEl = document.getElementById('vocabFrontPos');
-      posEl.innerText = item.pos || '';
-      posEl.style.display = item.pos ? 'inline-block' : 'none';
+      posEl.innerText = card.pos || '';
+      posEl.style.display = card.pos ? 'inline-block' : 'none';
 
-      document.getElementById('cardTag').innerText = item.tag || '日語單字';
-      document.getElementById('starBtn').classList.toggle('active', vocabReviewSet.has(k));
+      document.getElementById('cardTag').innerText = card.tag || '日語單字';
+      document.getElementById('starBtn').classList.toggle('active', deck.isCurrentInReview);
 
       // Back Face (顯示完整單字、假名/羅馬音、單字發音與例句發音/複製按鈕)
-      backWordEl.innerText = item.word || '';
-      document.getElementById('vocabBackPhonetic').innerText = item.phonetic || '';
+      backWordEl.innerText = card.word || '';
+      document.getElementById('vocabBackPhonetic').innerText = card.phonetic || '';
       const backPosEl = document.getElementById('vocabBackPos');
-      backPosEl.innerText = item.pos || '';
-      backPosEl.style.display = item.pos ? 'inline-block' : 'none';
-      backMeaningEl.innerText = item.meaning || '';
+      backPosEl.innerText = card.pos || '';
+      backPosEl.style.display = card.pos ? 'inline-block' : 'none';
+      backMeaningEl.innerText = card.meaning || '';
 
       const exBox = document.getElementById('vocabExampleBox');
       const exActionGroup = document.getElementById('vocabExampleActionGroup');
-      const hasJpEx = Boolean(item.example && item.example.trim());
-      const hasZhEx = Boolean(item.example_zh && item.example_zh.trim());
+      const hasJpEx = Boolean(card.example && card.example.trim());
+      const hasZhEx = Boolean(card.example_zh && card.example_zh.trim());
 
       if (hasJpEx || hasZhEx) {
         exBox.style.display = 'block';
-        document.getElementById('vocabBackExample').innerText = item.example || '';
-        document.getElementById('vocabBackExampleZh').innerText = item.example_zh || '';
+        document.getElementById('vocabBackExample').innerText = card.example || '';
+        document.getElementById('vocabBackExampleZh').innerText = card.example_zh || '';
         if (exActionGroup) exActionGroup.style.display = hasJpEx ? 'flex' : 'none';
       } else {
         exBox.style.display = 'none';
       }
 
       const relBox = document.getElementById('vocabRelatedBox');
-      if (item.related && item.related.trim()) {
+      if (card.related && card.related.trim()) {
         relBox.style.display = 'block';
-        document.getElementById('vocabBackRelated').innerText = item.related;
+        document.getElementById('vocabBackRelated').innerText = card.related;
       } else {
         relBox.style.display = 'none';
       }
@@ -1984,71 +1941,34 @@
   }
 
   function updateStats() {
-    if (appMode === 'kana') {
-      const total = kanaDeck.length;
-      let mCount = 0;
-      let rCount = 0;
-      let scopeTotal = 0;
+    const deck = getActiveDeck();
+    const { total: deckTotal, mastered, review, unlearned } = deck.stats;
+    document.getElementById('deckStatText').innerText = `已掌握 ${mastered} · 待複習 ${review} · 未學習 ${unlearned}`;
 
-      kanaDb.forEach(item => {
-        if (activeSounds.has(item.type)) {
-          if (activeChars.has('hira')) {
-            scopeTotal++;
-            if (kanaMasteredSet.has(`hira_${item.romaji}`)) mCount++;
-            else if (kanaReviewSet.has(`hira_${item.romaji}`)) rCount++;
-          }
-          if (activeChars.has('kata')) {
-            scopeTotal++;
-            if (kanaMasteredSet.has(`kata_${item.romaji}`)) mCount++;
-            else if (kanaReviewSet.has(`kata_${item.romaji}`)) rCount++;
-          }
-        }
-      });
+    if (appMode === 'vocab') {
+      document.getElementById('vCountAll').innerText = deckTotal;
+      document.getElementById('vCountUnlearned').innerText = unlearned;
+      document.getElementById('vCountReview').innerText = review;
+      document.getElementById('vCountMastered').innerText = mastered;
+    }
 
-      const uCount = Math.max(0, scopeTotal - mCount - rCount);
-      document.getElementById('deckStatText').innerText = `已掌握 ${mCount} · 待複習 ${rCount} · 未學習 ${uCount}`;
-
-      if (total === 0) {
-        document.getElementById('cardCounter').innerText = '0 / 0';
+    const visibleTotal = deck.visibleCount;
+    if (visibleTotal === 0) {
+      document.getElementById('cardCounter').innerText = '0 / 0';
+      if (appMode === 'kana') {
         document.getElementById('progressBar').style.width = '0%';
         document.getElementById('currentStatusText').innerText = '進度 0%';
       } else {
-        const num = kanaIndex + 1;
-        const pct = Math.round((num / total) * 100);
-        document.getElementById('cardCounter').innerText = `${num} / ${total}`;
-        document.getElementById('progressBar').style.width = `${pct}%`;
-        document.getElementById('currentStatusText').innerText = `五十音進度 ${pct}% (第 ${num} 張)`;
+        document.getElementById('progressBar').style.width = deckTotal > 0 ? '100%' : '0%';
+        document.getElementById('currentStatusText').innerText = deckTotal > 0 ? '本分類已完成' : '字庫空空如也';
       }
     } else {
-      let mCount = 0;
-      let rCount = 0;
-      let uCount = 0;
-
-      for (let i = 0; i < allVocab.length; i++) {
-        const k = getWordKey(allVocab[i].word);
-        if (vocabMasteredSet.has(k)) mCount++;
-        else if (vocabReviewSet.has(k)) rCount++;
-        else uCount++;
-      }
-
-      document.getElementById('vCountAll').innerText = allVocab.length;
-      document.getElementById('vCountUnlearned').innerText = uCount;
-      document.getElementById('vCountReview').innerText = rCount;
-      document.getElementById('vCountMastered').innerText = mCount;
-      document.getElementById('deckStatText').innerText = `已掌握 ${mCount} · 待複習 ${rCount} · 未學習 ${uCount}`;
-
-      const total = vocabDisplayedIndices.length;
-      if (total === 0) {
-        document.getElementById('cardCounter').innerText = '0 / 0';
-        document.getElementById('progressBar').style.width = allVocab.length > 0 ? '100%' : '0%';
-        document.getElementById('currentStatusText').innerText = allVocab.length > 0 ? '本分類已完成' : '字庫空空如也';
-      } else {
-        const num = vocabIndex + 1;
-        const pct = Math.round((num / total) * 100);
-        document.getElementById('cardCounter').innerText = `${num} / ${total}`;
-        document.getElementById('progressBar').style.width = `${pct}%`;
-        document.getElementById('currentStatusText').innerText = `單字進度 ${pct}% (第 ${num} 張)`;
-      }
+      const num = deck.currentIndex + 1;
+      const pct = Math.round((num / visibleTotal) * 100);
+      document.getElementById('cardCounter').innerText = `${num} / ${visibleTotal}`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      const labelPrefix = appMode === 'kana' ? '五十音進度' : '單字進度';
+      document.getElementById('currentStatusText').innerText = `${labelPrefix} ${pct}% (第 ${num} 張)`;
     }
   }
 
@@ -2193,13 +2113,12 @@
       e.preventDefault();
       e.stopPropagation();
     }
+    const card = getActiveDeck().currentCard;
+    if (!card) return;
     if (appMode === 'kana') {
-      if (kanaDeck.length === 0) return;
-      speakTextInJapanese(kanaDeck[kanaIndex].front);
+      speakTextInJapanese(card.front);
     } else {
-      if (vocabDisplayedIndices.length === 0) return;
-      const item = allVocab[vocabDisplayedIndices[vocabIndex]];
-      const textToSpeak = extractKanaReading(item.word, item.phonetic);
+      const textToSpeak = extractKanaReading(card.word, card.phonetic);
       speakTextInJapanese(textToSpeak);
     }
   }
@@ -2209,49 +2128,34 @@
       e.preventDefault();
       e.stopPropagation();
     }
-    if (appMode !== 'vocab' || vocabDisplayedIndices.length === 0) return;
-    const item = allVocab[vocabDisplayedIndices[vocabIndex]];
-    if (item.example) {
-      speakTextInJapanese(item.example);
+    if (appMode !== 'vocab') return;
+    const card = vocabDeck.currentCard;
+    if (card && card.example) {
+      speakTextInJapanese(card.example);
     }
   }
 
   function flipCard() {
-    const activeLen = appMode === 'kana' ? kanaDeck.length : vocabDisplayedIndices.length;
-    if (activeLen === 0) return;
-    isFlipped = !isFlipped;
-    document.getElementById('flashcard').classList.toggle('is-flipped', isFlipped);
-  }
-
-  function resetFlip() {
-    isFlipped = false;
-    document.getElementById('flashcard').classList.remove('is-flipped');
+    const deck = getActiveDeck();
+    if (deck.visibleCount === 0) return;
+    deck.flip();
+    syncFlipUI();
   }
 
   function nextCard() {
     stopCurrentAudio();
-    if (appMode === 'kana') {
-      if (kanaDeck.length === 0) return;
-      kanaIndex = (kanaIndex + 1) % kanaDeck.length;
-    } else {
-      if (vocabDisplayedIndices.length === 0) return;
-      vocabIndex = (vocabIndex + 1) % vocabDisplayedIndices.length;
-    }
-    resetFlip();
+    const deck = getActiveDeck();
+    if (deck.visibleCount === 0) return;
+    deck.next();
     renderCard();
     updateStats();
   }
 
   function prevCard() {
     stopCurrentAudio();
-    if (appMode === 'kana') {
-      if (kanaDeck.length === 0) return;
-      kanaIndex = (kanaIndex - 1 + kanaDeck.length) % kanaDeck.length;
-    } else {
-      if (vocabDisplayedIndices.length === 0) return;
-      vocabIndex = (vocabIndex - 1 + vocabDisplayedIndices.length) % vocabDisplayedIndices.length;
-    }
-    resetFlip();
+    const deck = getActiveDeck();
+    if (deck.visibleCount === 0) return;
+    deck.prev();
     renderCard();
     updateStats();
   }
@@ -2261,37 +2165,19 @@
       e.preventDefault();
       e.stopPropagation();
     }
+    const deck = getActiveDeck();
+    const card = deck.currentCard;
+    if (!card) return;
+    const wasInReview = deck.isCurrentInReview;
+    deck.toggleReview();
+    saveActiveDeckProgress();
     if (appMode === 'kana') {
-      if (kanaDeck.length === 0) return;
-      const cardId = kanaDeck[kanaIndex].id;
-      if (kanaReviewSet.has(cardId)) {
-        kanaReviewSet.delete(cardId);
-        showToast('已從待複習移除');
-      } else {
-        kanaReviewSet.add(cardId);
-        kanaMasteredSet.delete(cardId);
-        showToast('★ 已標記為待複習');
-      }
-      saveKanaState();
-      if (kanaStatusFilter !== 'all') buildKanaDeck();
-      else { renderCard(); updateStats(); }
+      showToast(wasInReview ? '已從待複習移除' : '★ 已標記為待複習');
     } else {
-      if (vocabDisplayedIndices.length === 0) return;
-      const item = allVocab[vocabDisplayedIndices[vocabIndex]];
-      const k = getWordKey(item.word);
-      if (vocabReviewSet.has(k)) {
-        vocabReviewSet.delete(k);
-        showToast(`已從待複習移除：${item.word}`);
-      } else {
-        vocabReviewSet.add(k);
-        vocabMasteredSet.delete(k);
-        showToast(`★ 已加入待複習：${item.word}`);
-      }
-      saveVocabLearningState();
-      if (vocabFilter !== 'all') updateVocabFilterList();
-      renderCard();
-      updateStats();
+      showToast(wasInReview ? `已從待複習移除：${card.word}` : `★ 已加入待複習：${card.word}`);
     }
+    renderCard();
+    updateStats();
   }
 
   function markCardStatus(e, status) {
@@ -2300,81 +2186,58 @@
       e.stopPropagation();
     }
     stopCurrentAudio();
+    const deck = getActiveDeck();
+    const card = deck.currentCard;
+    if (!card) return;
+    deck.markStatus(status);
+    saveActiveDeckProgress();
     if (appMode === 'kana') {
-      if (kanaDeck.length === 0) return;
-      const cardId = kanaDeck[kanaIndex].id;
-      if (status === 'mastered') {
-        kanaMasteredSet.add(cardId);
-        kanaReviewSet.delete(cardId);
-        showToast('✓ 標記為已熟記');
-      } else {
-        kanaReviewSet.add(cardId);
-        kanaMasteredSet.delete(cardId);
-        showToast('★ 標記為還不熟');
-      }
-      saveKanaState();
-      if (kanaStatusFilter !== 'all') buildKanaDeck();
-      else nextCard();
+      showToast(status === 'mastered' ? '✓ 標記為已熟記' : '★ 標記為還不熟');
     } else {
-      if (vocabDisplayedIndices.length === 0) return;
-      const item = allVocab[vocabDisplayedIndices[vocabIndex]];
-      const k = getWordKey(item.word);
-      if (status === 'mastered') {
-        vocabMasteredSet.add(k);
-        vocabReviewSet.delete(k);
-        showToast(`✓ 已掌握：${item.word}`);
-      } else {
-        vocabReviewSet.add(k);
-        vocabMasteredSet.delete(k);
-        showToast(`★ 待複習：${item.word}`);
-      }
-      saveVocabLearningState();
-      if (vocabFilter !== 'all') {
-        updateVocabFilterList();
-        renderCard();
-        updateStats();
-      } else {
-        nextCard();
-      }
+      showToast(status === 'mastered' ? `✓ 已掌握：${card.word}` : `★ 待複習：${card.word}`);
     }
+    renderCard();
+    updateStats();
   }
 
   function resetProgress() {
-    if (appMode === 'kana') {
-      if (confirm('確定要清除「五十音」的所有已掌握與待複習標記嗎？')) {
-        kanaMasteredSet.clear();
-        kanaReviewSet.clear();
-        saveKanaState();
-        buildKanaDeck();
-        showToast('五十音學習紀錄已重置');
-      }
-    } else {
-      if (allVocab.length === 0) return;
-      if (confirm('確定要清除「日語單字卡」的所有已掌握與待複習標記嗎？（單字資料不會被刪除）')) {
-        vocabMasteredSet.clear();
-        vocabReviewSet.clear();
-        saveVocabLearningState();
-        updateVocabFilterList();
-        vocabIndex = 0;
-        renderCard();
-        updateStats();
-        showToast('日語單字記憶狀態已重置');
-      }
+    const deck = getActiveDeck();
+    if (deck.totalCount === 0) return;
+    const confirmMsg = appMode === 'kana'
+      ? '確定要清除「五十音」的所有已掌握與待複習標記嗎？'
+      : '確定要清除「日語單字卡」的所有已掌握與待複習標記嗎？（單字資料不會被刪除）';
+    if (confirm(confirmMsg)) {
+      deck.resetProgress();
+      saveActiveDeckProgress();
+      renderCard();
+      updateStats();
+      showToast(appMode === 'kana' ? '五十音學習紀錄已重置' : '日語單字記憶狀態已重置');
     }
   }
 
-  function saveKanaState() {
-    localStorage.setItem(STORE_KANA_MASTERED, JSON.stringify([...kanaMasteredSet]));
-    localStorage.setItem(STORE_KANA_REVIEW, JSON.stringify([...kanaReviewSet]));
+  function saveKanaProgress() {
+    const { mastered, review } = kanaDeck.getSnapshot();
+    localStorage.setItem(STORE_KANA_MASTERED, JSON.stringify(mastered));
+    localStorage.setItem(STORE_KANA_REVIEW, JSON.stringify(review));
   }
 
-  function saveVocabList() {
-    localStorage.setItem(STORE_VOCAB_LIST, JSON.stringify(allVocab));
+  function saveVocabCards() {
+    const { cards } = vocabDeck.getSnapshot();
+    localStorage.setItem(STORE_VOCAB_LIST, JSON.stringify(cards));
   }
 
-  function saveVocabLearningState() {
-    localStorage.setItem(STORE_VOCAB_MASTERED, JSON.stringify([...vocabMasteredSet]));
-    localStorage.setItem(STORE_VOCAB_REVIEW, JSON.stringify([...vocabReviewSet]));
+  function saveVocabProgress() {
+    const { mastered, review } = vocabDeck.getSnapshot();
+    localStorage.setItem(STORE_VOCAB_MASTERED, JSON.stringify(mastered));
+    localStorage.setItem(STORE_VOCAB_REVIEW, JSON.stringify(review));
+  }
+
+  function saveActiveDeckProgress() {
+    if (appMode === 'kana') {
+      saveKanaProgress();
+    } else {
+      saveVocabProgress();
+    }
   }
 
   function copyCurrentWord(e) {
@@ -2382,14 +2245,9 @@
       e.preventDefault();
       e.stopPropagation();
     }
-    let textToCopy = '';
-    if (appMode === 'kana') {
-      if (kanaDeck.length === 0) return;
-      textToCopy = kanaDeck[kanaIndex].front;
-    } else {
-      if (vocabDisplayedIndices.length === 0) return;
-      textToCopy = allVocab[vocabDisplayedIndices[vocabIndex]].word;
-    }
+    const card = getActiveDeck().currentCard;
+    if (!card) return;
+    const textToCopy = appMode === 'kana' ? card.front : card.word;
     if (!textToCopy) return;
     navigator.clipboard.writeText(textToCopy).then(() => {
       showToast(`📋 已複製：${textToCopy}`);
@@ -2401,8 +2259,9 @@
       e.preventDefault();
       e.stopPropagation();
     }
-    if (appMode !== 'vocab' || vocabDisplayedIndices.length === 0) return;
-    const textToCopy = (allVocab[vocabDisplayedIndices[vocabIndex]].example || '').trim();
+    if (appMode !== 'vocab') return;
+    const card = vocabDeck.currentCard;
+    const textToCopy = card ? (card.example || '').trim() : '';
     if (!textToCopy) return;
     navigator.clipboard.writeText(textToCopy).then(() => {
       showToast('📋 已複製例句！');
@@ -2446,20 +2305,14 @@
 
       const modeRadio = document.querySelector('input[name="importMode"]:checked');
       const mode = modeRadio ? modeRadio.value : 'append';
+      const mergeMode = mode === 'replace' ? 'replace' : 'append';
 
-      if (mode === 'replace' || allVocab.length === 0) {
-        allVocab = parsed;
-      } else {
-        const existingWordMap = new Map();
-        allVocab.forEach(item => existingWordMap.set(getWordKey(item.word), item));
-        parsed.forEach(item => existingWordMap.set(getWordKey(item.word), item));
-        allVocab = Array.from(existingWordMap.values());
+      vocabDeck.mergeCards(parsed, mergeMode);
+      saveVocabCards();
+      if (mergeMode === 'replace') {
+        saveVocabProgress();
       }
-
-      saveVocabList();
       localStorage.setItem(STORE_VOCAB_URL, rawUrl);
-      updateVocabFilterList();
-      vocabIndex = 0;
 
       if (appMode === 'vocab') {
         renderCard();
@@ -2468,7 +2321,7 @@
 
       if (statusLabel) statusLabel.innerText = `成功載入 ${parsed.length} 字`;
       if (isUserTriggered) {
-        showToast(`成功讀取 ${parsed.length} 個日語單字！目前字庫共 ${allVocab.length} 字`);
+        showToast(`成功讀取 ${parsed.length} 個日語單字！目前字庫共 ${vocabDeck.totalCount} 字`);
         closeImportModal();
       }
       return true;
@@ -2586,41 +2439,29 @@
     }
 
     const mode = document.querySelector('input[name="importMode"]:checked').value;
+    vocabDeck.mergeCards(parsed, mode);
+    saveVocabCards();
     if (mode === 'replace') {
-      allVocab = parsed;
-      vocabMasteredSet.clear();
-      vocabReviewSet.clear();
-      saveVocabLearningState();
-    } else {
-      const existingWordMap = new Map();
-      allVocab.forEach(item => existingWordMap.set(getWordKey(item.word), item));
-      parsed.forEach(item => existingWordMap.set(getWordKey(item.word), item));
-      allVocab = Array.from(existingWordMap.values());
+      saveVocabProgress();
     }
 
-    saveVocabList();
-    updateVocabFilterList();
-    vocabIndex = 0;
     renderCard();
     updateStats();
     closeImportModal();
     document.getElementById('pasteInput').value = '';
-    showToast(`成功匯入 ${parsed.length} 個日語單字！目前字庫共 ${allVocab.length} 字`);
+    showToast(`成功匯入 ${parsed.length} 個日語單字！目前字庫共 ${vocabDeck.totalCount} 字`);
   }
 
   function clearAllVocab() {
-    if (allVocab.length === 0) {
+    if (vocabDeck.totalCount === 0) {
       showToast('日語字庫目前已經是空的了');
       return;
     }
-    if (confirm(`⚠️ 警告：確定要清空全部 ${allVocab.length} 個日語單字嗎？此動作無法復原！`)) {
-      allVocab = [];
-      vocabMasteredSet.clear();
-      vocabReviewSet.clear();
+    if (confirm(`⚠️ 警告：確定要清空全部 ${vocabDeck.totalCount} 個日語單字嗎？此動作無法復原！`)) {
+      vocabDeck.clear();
       localStorage.removeItem(STORE_VOCAB_LIST);
-      saveVocabLearningState();
-      updateVocabFilterList();
-      vocabIndex = 0;
+      saveVocabProgress();
+      syncVocabShuffleUI();
       renderCard();
       updateStats();
       closeImportModal();
@@ -2642,15 +2483,16 @@
   }
 
   function exportVocabCSV() {
-    if (allVocab.length === 0) {
+    const cards = vocabDeck.cards;
+    if (cards.length === 0) {
       showToast('目前字庫是空的，無可匯出資料');
       return;
     }
 
     let csvContent = '單字,讀音 (平/片假名),詞性,中文釋義,例句,例句翻譯,相關詞,標籤\n';
-    allVocab.forEach(item => {
+    cards.forEach(card => {
       const escape = (text) => `"${(text || '').replace(/"/g, '""')}"`;
-      csvContent += `${escape(item.word)},${escape(item.phonetic)},${escape(item.pos)},${escape(item.meaning)},${escape(item.example)},${escape(item.example_zh)},${escape(item.related)},${escape(item.tag)}\n`;
+      csvContent += `${escape(card.word)},${escape(card.phonetic)},${escape(card.pos)},${escape(card.meaning)},${escape(card.example)},${escape(card.example_zh)},${escape(card.related)},${escape(card.tag)}\n`;
     });
 
     const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -2658,8 +2500,44 @@
     link.href = URL.createObjectURL(blob);
     link.download = `Japanese_Vocabulary_Backup_${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
-    showToast(`已備份匯出 ${allVocab.length} 個日語單字！`);
+    showToast(`已備份匯出 ${cards.length} 個日語單字！`);
   }
+
+  // Bridge inline HTML event handlers onto window for ES Module scope
+  Object.assign(window, {
+    switchAppMode,
+    toggleKanaOption,
+    toggleKanaReverse,
+    toggleKanaShuffle,
+    toggleKanaStatus,
+    setVocabFilter,
+    toggleVocabReverse,
+    toggleVocabShuffle,
+    syncFromSource,
+    resetProgress,
+    toggleStar,
+    markCardStatus,
+    prevCard,
+    flipCard,
+    nextCard,
+    copyCurrentWord,
+    copyCurrentExample,
+    speakCurrentItem,
+    speakCurrentExample,
+    saveTtsApiKey,
+    clearTtsApiKey,
+    changeTtsVoice,
+    previewTtsVoice,
+    openImportModal,
+    closeImportModal,
+    handleModalOverlayClick,
+    fetchCustomUrl,
+    handleFileSelect,
+    downloadTemplateCsv,
+    exportVocabCSV,
+    clearAllVocab,
+    processImport
+  });
 
   // Run
   initApp();
