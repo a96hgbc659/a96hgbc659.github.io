@@ -388,7 +388,7 @@ describe('Deck: deterministic shuffle and stable filtered removal', () => {
     assert.equal(deck.currentCard, null);
   });
 
-  it('removes all entries sharing a duplicate key when leaving a filtered view', () => {
+  it('removes all cards sharing a duplicate key when leaving a filtered view', () => {
     const kanaCards = [
       { id: 'hira_ji', front: 'じ' },
       { id: 'hira_zu', front: 'ず' },
@@ -479,7 +479,7 @@ describe('Deck: mergeCards, setCards, resetProgress, clear, and snapshots', () =
     assert.equal(deck.currentCard.word, 'Mango');
   });
 
-  it('updates candidate pool with setCards while preserving progress, active filter, and duplicate keys', () => {
+  it('updates candidate cards with setCards while preserving progress, active filter, and duplicate keys', () => {
     const deck = createDeck({
       cards: [
         { id: 'hira_a', front: 'あ' },
@@ -596,5 +596,57 @@ describe('Deck: mergeCards, setCards, resetProgress, clear, and snapshots', () =
     assert.equal(restored.currentStatus, 'review');
     restored.next();
     assert.equal(restored.currentStatus, 'unlearned');
+  });
+
+  it('normalizes numeric getCardKey values consistently across transitions and snapshot round-trip', () => {
+    const numericKey = (card) => card.id;
+    const deck = createDeck({
+      cards: [
+        { id: 1, word: 'One' },
+        { id: 2, word: 'Two' },
+        { id: 3, word: 'Three' },
+      ],
+      getCardKey: numericKey,
+    });
+
+    deck.markStatus('mastered'); // id 1 -> mastered
+    deck.toggleReview(); // id 2 -> review (stays on id 2)
+
+    assert.equal(deck.currentCard.id, 2);
+    assert.equal(deck.currentStatus, 'review');
+    assert.equal(deck.isCurrentInReview, true);
+    assert.deepEqual(deck.stats, {
+      total: 3,
+      unlearned: 1,
+      review: 1,
+      mastered: 1,
+    });
+
+    const snapshot = JSON.parse(JSON.stringify(deck.getSnapshot()));
+    const restored = createDeck({
+      ...snapshot,
+      getCardKey: numericKey,
+    });
+
+    assert.deepEqual(restored.stats, {
+      total: 3,
+      unlearned: 1,
+      review: 1,
+      mastered: 1,
+    });
+    assert.equal(restored.currentStatus, 'mastered');
+    restored.next();
+    assert.equal(restored.currentStatus, 'review');
+    assert.equal(restored.isCurrentInReview, true);
+
+    restored.mergeCards([{ id: 2, word: 'Two Updated' }, { id: 4, word: 'Four' }], 'append');
+    assert.equal(restored.totalCount, 4);
+    assert.equal(restored.cards[1].word, 'Two Updated');
+    assert.deepEqual(restored.stats, {
+      total: 4,
+      unlearned: 2,
+      review: 1,
+      mastered: 1,
+    });
   });
 });

@@ -39,6 +39,10 @@ export function createDeck({
   let currentIndex = 0;
   let visibleIndices = cards.map((_, i) => i);
 
+  function resolveCardKey(card) {
+    return String(getCardKey(card));
+  }
+
   function getStatusForKey(key) {
     if (masteredSet.has(key)) return 'mastered';
     if (reviewSet.has(key)) return 'review';
@@ -47,7 +51,7 @@ export function createDeck({
 
   function matchesActiveFilter(card) {
     if (filter === 'all') return true;
-    return getStatusForKey(getCardKey(card)) === filter;
+    return getStatusForKey(resolveCardKey(card)) === filter;
   }
 
   function shuffleInPlace(array) {
@@ -68,6 +72,12 @@ export function createDeck({
       shuffleInPlace(nextVisible);
     }
     visibleIndices = nextVisible;
+  }
+
+  function resetView() {
+    rebuildVisibleIndices();
+    currentIndex = 0;
+    isFlipped = false;
   }
 
   function pruneNonMatchingVisible() {
@@ -100,7 +110,7 @@ export function createDeck({
     let review = 0;
     let unlearned = 0;
     for (const card of cards) {
-      const status = getStatusForKey(getCardKey(card));
+      const status = getStatusForKey(resolveCardKey(card));
       if (status === 'mastered') mastered += 1;
       else if (status === 'review') review += 1;
       else unlearned += 1;
@@ -146,11 +156,11 @@ export function createDeck({
     },
     get currentStatus() {
       const card = getCurrentCard();
-      return card ? getStatusForKey(getCardKey(card)) : null;
+      return card ? getStatusForKey(resolveCardKey(card)) : null;
     },
     get isCurrentInReview() {
       const card = getCurrentCard();
-      return card ? reviewSet.has(getCardKey(card)) : false;
+      return card ? reviewSet.has(resolveCardKey(card)) : false;
     },
     get stats() {
       return computeStats();
@@ -193,9 +203,7 @@ export function createDeck({
         throw new RangeError(`Invalid filter: ${nextFilter}`);
       }
       filter = nextFilter;
-      rebuildVisibleIndices();
-      currentIndex = 0;
-      isFlipped = false;
+      resetView();
     },
     markStatus(status) {
       if (status !== 'mastered' && status !== 'review') {
@@ -203,7 +211,7 @@ export function createDeck({
       }
       const card = getCurrentCard();
       if (!card) return;
-      const key = getCardKey(card);
+      const key = resolveCardKey(card);
       if (status === 'mastered') {
         masteredSet.add(key);
         reviewSet.delete(key);
@@ -221,7 +229,7 @@ export function createDeck({
     toggleReview() {
       const card = getCurrentCard();
       if (!card) return;
-      const key = getCardKey(card);
+      const key = resolveCardKey(card);
       if (reviewSet.has(key)) {
         reviewSet.delete(key);
       } else {
@@ -243,29 +251,23 @@ export function createDeck({
       } else {
         const cardMap = new Map();
         for (const card of cards) {
-          cardMap.set(getCardKey(card), card);
+          cardMap.set(resolveCardKey(card), card);
         }
         for (const card of incomingCards) {
-          cardMap.set(getCardKey(card), card);
+          cardMap.set(resolveCardKey(card), card);
         }
         cards = Array.from(cardMap.values());
       }
-      rebuildVisibleIndices();
-      currentIndex = 0;
-      isFlipped = false;
+      resetView();
     },
     setCards(nextCards) {
       cards = [...nextCards];
-      rebuildVisibleIndices();
-      currentIndex = 0;
-      isFlipped = false;
+      resetView();
     },
     resetProgress() {
       masteredSet.clear();
       reviewSet.clear();
-      rebuildVisibleIndices();
-      currentIndex = 0;
-      isFlipped = false;
+      resetView();
     },
     clear() {
       cards = [];

@@ -1536,7 +1536,7 @@
   let ttsVoiceName = localStorage.getItem(STORE_TTS_VOICE) || 'ja-JP-Neural2-B';
   const ttsAudioCache = new Map();
 
-  // Kana candidate pool toggles (kept outside the Deck module)
+  // Kana candidate cards toggles (kept outside the Deck module)
   const activeChars = new Set(['hira']);
   const activeSounds = new Set(['seion']);
 
@@ -1548,25 +1548,25 @@
     const candidateCards = [];
     const soundNames = { seion: '清音', dakuon: '濁音', yoon: '拗音' };
 
-    kanaDb.forEach(item => {
-      if (activeSounds.has(item.type)) {
+    kanaDb.forEach(kana => {
+      if (activeSounds.has(kana.type)) {
         if (activeChars.has('hira')) {
           candidateCards.push({
-            id: `hira_${item.romaji}`,
-            front: item.hira,
-            backRomaji: item.romaji,
-            backAltChar: item.kata,
-            tag: `平假名 - ${soundNames[item.type]}`,
+            id: `hira_${kana.romaji}`,
+            front: kana.hira,
+            backRomaji: kana.romaji,
+            backAltChar: kana.kata,
+            tag: `平假名 - ${soundNames[kana.type]}`,
             altLabel: '對應片假名'
           });
         }
         if (activeChars.has('kata')) {
           candidateCards.push({
-            id: `kata_${item.romaji}`,
-            front: item.kata,
-            backRomaji: item.romaji,
-            backAltChar: item.hira,
-            tag: `片假名 - ${soundNames[item.type]}`,
+            id: `kata_${kana.romaji}`,
+            front: kana.kata,
+            backRomaji: kana.romaji,
+            backAltChar: kana.hira,
+            tag: `片假名 - ${soundNames[kana.type]}`,
             altLabel: '對應平假名'
           });
         }
@@ -1590,8 +1590,48 @@
     review: JSON.parse(localStorage.getItem(STORE_VOCAB_REVIEW) || '[]').map(getWordKey)
   });
 
+  const MODE_CONFIG = {
+    kana: {
+      deck: kanaDeck,
+      masteredKey: STORE_KANA_MASTERED,
+      reviewKey: STORE_KANA_REVIEW,
+      progressLabel: '五十音進度',
+      getEmptyStatus: () => ({ width: '0%', text: '進度 0%' }),
+      getCopyText: (card) => card.front,
+      getStarToast: (_card, wasInReview) => (wasInReview ? '已從待複習移除' : '★ 已標記為待複習'),
+      getStatusToast: (_card, status) => (status === 'mastered' ? '✓ 標記為已熟記' : '★ 標記為還不熟'),
+      resetConfirmMsg: '確定要清除「五十音」的所有已掌握與待複習標記嗎？',
+      resetToastMsg: '五十音學習紀錄已重置',
+    },
+    vocab: {
+      deck: vocabDeck,
+      masteredKey: STORE_VOCAB_MASTERED,
+      reviewKey: STORE_VOCAB_REVIEW,
+      progressLabel: '單字進度',
+      getEmptyStatus: (deckTotal) => ({
+        width: deckTotal > 0 ? '100%' : '0%',
+        text: deckTotal > 0 ? '本分類已完成' : '字庫空空如也',
+      }),
+      getCopyText: (card) => card.word,
+      getStarToast: (card, wasInReview) => (wasInReview ? `已從待複習移除：${card.word}` : `★ 已加入待複習：${card.word}`),
+      getStatusToast: (card, status) => (status === 'mastered' ? `✓ 已掌握：${card.word}` : `★ 待複習：${card.word}`),
+      resetConfirmMsg: '確定要清除「日語單字卡」的所有已掌握與待複習標記嗎？（單字資料不會被刪除）',
+      resetToastMsg: '日語單字記憶狀態已重置',
+      updateModeCounts: ({ total, unlearned, review, mastered }) => {
+        document.getElementById('vCountAll').innerText = total;
+        document.getElementById('vCountUnlearned').innerText = unlearned;
+        document.getElementById('vCountReview').innerText = review;
+        document.getElementById('vCountMastered').innerText = mastered;
+      },
+    },
+  };
+
+  function getActiveModeConfig() {
+    return MODE_CONFIG[appMode] || MODE_CONFIG.vocab;
+  }
+
   function getActiveDeck() {
-    return appMode === 'kana' ? kanaDeck : vocabDeck;
+    return getActiveModeConfig().deck;
   }
 
   function syncFlipUI() {
@@ -1941,34 +1981,28 @@
   }
 
   function updateStats() {
-    const deck = getActiveDeck();
-    const { total: deckTotal, mastered, review, unlearned } = deck.stats;
+    const config = getActiveModeConfig();
+    const { deck } = config;
+    const stats = deck.stats;
+    const { total: deckTotal, mastered, review, unlearned } = stats;
     document.getElementById('deckStatText').innerText = `已掌握 ${mastered} · 待複習 ${review} · 未學習 ${unlearned}`;
 
-    if (appMode === 'vocab') {
-      document.getElementById('vCountAll').innerText = deckTotal;
-      document.getElementById('vCountUnlearned').innerText = unlearned;
-      document.getElementById('vCountReview').innerText = review;
-      document.getElementById('vCountMastered').innerText = mastered;
+    if (config.updateModeCounts) {
+      config.updateModeCounts(stats);
     }
 
     const visibleTotal = deck.visibleCount;
     if (visibleTotal === 0) {
       document.getElementById('cardCounter').innerText = '0 / 0';
-      if (appMode === 'kana') {
-        document.getElementById('progressBar').style.width = '0%';
-        document.getElementById('currentStatusText').innerText = '進度 0%';
-      } else {
-        document.getElementById('progressBar').style.width = deckTotal > 0 ? '100%' : '0%';
-        document.getElementById('currentStatusText').innerText = deckTotal > 0 ? '本分類已完成' : '字庫空空如也';
-      }
+      const emptyStatus = config.getEmptyStatus(deckTotal);
+      document.getElementById('progressBar').style.width = emptyStatus.width;
+      document.getElementById('currentStatusText').innerText = emptyStatus.text;
     } else {
       const num = deck.currentIndex + 1;
       const pct = Math.round((num / visibleTotal) * 100);
       document.getElementById('cardCounter').innerText = `${num} / ${visibleTotal}`;
       document.getElementById('progressBar').style.width = `${pct}%`;
-      const labelPrefix = appMode === 'kana' ? '五十音進度' : '單字進度';
-      document.getElementById('currentStatusText').innerText = `${labelPrefix} ${pct}% (第 ${num} 張)`;
+      document.getElementById('currentStatusText').innerText = `${config.progressLabel} ${pct}% (第 ${num} 張)`;
     }
   }
 
@@ -2165,17 +2199,13 @@
       e.preventDefault();
       e.stopPropagation();
     }
-    const deck = getActiveDeck();
-    const card = deck.currentCard;
+    const config = getActiveModeConfig();
+    const card = config.deck.currentCard;
     if (!card) return;
-    const wasInReview = deck.isCurrentInReview;
-    deck.toggleReview();
+    const wasInReview = config.deck.isCurrentInReview;
+    config.deck.toggleReview();
     saveActiveDeckProgress();
-    if (appMode === 'kana') {
-      showToast(wasInReview ? '已從待複習移除' : '★ 已標記為待複習');
-    } else {
-      showToast(wasInReview ? `已從待複習移除：${card.word}` : `★ 已加入待複習：${card.word}`);
-    }
+    showToast(config.getStarToast(card, wasInReview));
     renderCard();
     updateStats();
   }
@@ -2186,39 +2216,32 @@
       e.stopPropagation();
     }
     stopCurrentAudio();
-    const deck = getActiveDeck();
-    const card = deck.currentCard;
+    const config = getActiveModeConfig();
+    const card = config.deck.currentCard;
     if (!card) return;
-    deck.markStatus(status);
+    config.deck.markStatus(status);
     saveActiveDeckProgress();
-    if (appMode === 'kana') {
-      showToast(status === 'mastered' ? '✓ 標記為已熟記' : '★ 標記為還不熟');
-    } else {
-      showToast(status === 'mastered' ? `✓ 已掌握：${card.word}` : `★ 待複習：${card.word}`);
-    }
+    showToast(config.getStatusToast(card, status));
     renderCard();
     updateStats();
   }
 
   function resetProgress() {
-    const deck = getActiveDeck();
-    if (deck.totalCount === 0) return;
-    const confirmMsg = appMode === 'kana'
-      ? '確定要清除「五十音」的所有已掌握與待複習標記嗎？'
-      : '確定要清除「日語單字卡」的所有已掌握與待複習標記嗎？（單字資料不會被刪除）';
-    if (confirm(confirmMsg)) {
-      deck.resetProgress();
+    const config = getActiveModeConfig();
+    if (config.deck.totalCount === 0) return;
+    if (confirm(config.resetConfirmMsg)) {
+      config.deck.resetProgress();
       saveActiveDeckProgress();
       renderCard();
       updateStats();
-      showToast(appMode === 'kana' ? '五十音學習紀錄已重置' : '日語單字記憶狀態已重置');
+      showToast(config.resetToastMsg);
     }
   }
 
-  function saveKanaProgress() {
-    const { mastered, review } = kanaDeck.getSnapshot();
-    localStorage.setItem(STORE_KANA_MASTERED, JSON.stringify(mastered));
-    localStorage.setItem(STORE_KANA_REVIEW, JSON.stringify(review));
+  function saveDeckProgress(deck, masteredKey, reviewKey) {
+    const { mastered, review } = deck.getSnapshot();
+    localStorage.setItem(masteredKey, JSON.stringify(mastered));
+    localStorage.setItem(reviewKey, JSON.stringify(review));
   }
 
   function saveVocabCards() {
@@ -2227,15 +2250,19 @@
   }
 
   function saveVocabProgress() {
-    const { mastered, review } = vocabDeck.getSnapshot();
-    localStorage.setItem(STORE_VOCAB_MASTERED, JSON.stringify(mastered));
-    localStorage.setItem(STORE_VOCAB_REVIEW, JSON.stringify(review));
+    saveDeckProgress(vocabDeck, STORE_VOCAB_MASTERED, STORE_VOCAB_REVIEW);
   }
 
   function saveActiveDeckProgress() {
-    if (appMode === 'kana') {
-      saveKanaProgress();
-    } else {
+    const { deck, masteredKey, reviewKey } = getActiveModeConfig();
+    saveDeckProgress(deck, masteredKey, reviewKey);
+  }
+
+  function importVocabCards(parsedCards, mode = 'append') {
+    const mergeMode = mode === 'replace' ? 'replace' : 'append';
+    vocabDeck.mergeCards(parsedCards, mergeMode);
+    saveVocabCards();
+    if (mergeMode === 'replace') {
       saveVocabProgress();
     }
   }
@@ -2245,9 +2272,10 @@
       e.preventDefault();
       e.stopPropagation();
     }
-    const card = getActiveDeck().currentCard;
+    const config = getActiveModeConfig();
+    const card = config.deck.currentCard;
     if (!card) return;
-    const textToCopy = appMode === 'kana' ? card.front : card.word;
+    const textToCopy = config.getCopyText(card);
     if (!textToCopy) return;
     navigator.clipboard.writeText(textToCopy).then(() => {
       showToast(`📋 已複製：${textToCopy}`);
@@ -2305,13 +2333,8 @@
 
       const modeRadio = document.querySelector('input[name="importMode"]:checked');
       const mode = modeRadio ? modeRadio.value : 'append';
-      const mergeMode = mode === 'replace' ? 'replace' : 'append';
 
-      vocabDeck.mergeCards(parsed, mergeMode);
-      saveVocabCards();
-      if (mergeMode === 'replace') {
-        saveVocabProgress();
-      }
+      importVocabCards(parsed, mode);
       localStorage.setItem(STORE_VOCAB_URL, rawUrl);
 
       if (appMode === 'vocab') {
@@ -2439,11 +2462,7 @@
     }
 
     const mode = document.querySelector('input[name="importMode"]:checked').value;
-    vocabDeck.mergeCards(parsed, mode);
-    saveVocabCards();
-    if (mode === 'replace') {
-      saveVocabProgress();
-    }
+    importVocabCards(parsed, mode);
 
     renderCard();
     updateStats();

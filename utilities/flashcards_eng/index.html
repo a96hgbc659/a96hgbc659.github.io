@@ -2479,17 +2479,16 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   /* ---------------- Deck Persistence & Study Actions ---------------- */
-  function saveDeckSnapshot() {
-    const { cards, mastered, review } = deck.getSnapshot();
-    localStorage.setItem(STORAGE_KEY_VOCAB, JSON.stringify(cards));
+  function saveLearningState(snapshot = deck.getSnapshot()) {
+    const { mastered, review } = snapshot;
     localStorage.setItem(STORAGE_KEY_MASTERED, JSON.stringify(mastered));
     localStorage.setItem(STORAGE_KEY_REVIEW, JSON.stringify(review));
   }
 
-  function saveLearningState() {
-    const { mastered, review } = deck.getSnapshot();
-    localStorage.setItem(STORAGE_KEY_MASTERED, JSON.stringify(mastered));
-    localStorage.setItem(STORAGE_KEY_REVIEW, JSON.stringify(review));
+  function saveDeckSnapshot() {
+    const snapshot = deck.getSnapshot();
+    localStorage.setItem(STORAGE_KEY_VOCAB, JSON.stringify(snapshot.cards));
+    saveLearningState(snapshot);
   }
 
   function syncShuffleButtonUI() {
