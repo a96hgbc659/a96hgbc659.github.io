@@ -1512,7 +1512,9 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
 <!-- Toast Message -->
 <div class="toast" id="toastMsg"></div>
 
-<script>
+<script type="module">
+  import { createDeck } from '../shared/deck.js';
+
   // Storage Keys (與全站共用 'theme' 及 'google_tts_api_key')
   const STORAGE_KEY_VOCAB = 'toeic_pure_vocab_list';
   const STORAGE_KEY_MASTERED = 'toeic_cards_mastered';
@@ -1635,14 +1637,17 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     pt: 'Olá, esta é uma prévia da voz selecionada.'
   };
 
+  function getWordKey(word) {
+    return String(word || '').trim().toLowerCase();
+  }
+
   // State
-  let allVocab = JSON.parse(localStorage.getItem(STORAGE_KEY_VOCAB) || '[]');
-  let masteredSet = new Set(
-    JSON.parse(localStorage.getItem(STORAGE_KEY_MASTERED) || '[]').map(w => String(w).trim().toLowerCase())
-  );
-  let reviewSet = new Set(
-    JSON.parse(localStorage.getItem(STORAGE_KEY_REVIEW) || '[]').map(w => String(w).trim().toLowerCase())
-  );
+  const deck = createDeck({
+    cards: JSON.parse(localStorage.getItem(STORAGE_KEY_VOCAB) || '[]'),
+    mastered: JSON.parse(localStorage.getItem(STORAGE_KEY_MASTERED) || '[]').map(getWordKey),
+    review: JSON.parse(localStorage.getItem(STORAGE_KEY_REVIEW) || '[]').map(getWordKey),
+    getCardKey: (card) => getWordKey(card.word),
+  });
   let ttsApiKey = (localStorage.getItem(STORAGE_KEY_TTS_API_KEY) || '').trim();
   let ttsLang = localStorage.getItem(STORAGE_KEY_TTS_LANG) || 'en';
   let ttsVoiceName = localStorage.getItem(STORAGE_KEY_TTS_VOICE) || 'en-US-Wavenet-F';
@@ -1654,18 +1659,8 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   let isLiveCatalogLoaded = false;
   const ttsAudioCache = new Map();
 
-  let currentIndex = 0;
-  let isFlipped = false;
-  let isShuffled = false;
-  let isReversed = false; // false: 英 ➔ 中 (預設), true: 中 ➔ 英 (Reverse)
-  let currentFilter = 'all'; // 'all', 'unlearned', 'review', 'mastered'
-  let displayedIndices = [];
   let toastTimer = null;
   let currentAudio = null;
-
-  function getWordKey(word) {
-    return String(word || '').trim().toLowerCase();
-  }
 
   function showToast(msg) {
     const toast = document.getElementById('toastMsg');
@@ -1676,30 +1671,6 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     toastTimer = setTimeout(() => {
       toast.classList.remove('show');
     }, 2200);
-  }
-
-  function getDeckStats() {
-    let masteredCount = 0;
-    let reviewCount = 0;
-    let unlearnedCount = 0;
-
-    for (let i = 0; i < allVocab.length; i++) {
-      const k = getWordKey(allVocab[i].word);
-      if (masteredSet.has(k)) {
-        masteredCount++;
-      } else if (reviewSet.has(k)) {
-        reviewCount++;
-      } else {
-        unlearnedCount++;
-      }
-    }
-
-    return {
-      total: allVocab.length,
-      mastered: masteredCount,
-      review: reviewCount,
-      unlearned: unlearnedCount
-    };
   }
 
   async function initApp() {
@@ -1724,10 +1695,9 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       fetchGoogleCloudVoices(false);
     }
 
-    if (allVocab.length === 0) {
+    if (deck.totalCount === 0) {
       await fetchVocabularyFile(document.getElementById('githubUrlInput').value || './vocabulary.csv', false);
     } else {
-      updateFilterList();
       renderCard();
       updateStats();
     }
@@ -2267,9 +2237,9 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       e.preventDefault();
       e.stopPropagation();
     }
-    if (displayedIndices.length === 0) return;
-    const item = allVocab[displayedIndices[currentIndex]];
-    playEnglishTTS(item.word);
+    const card = deck.currentCard;
+    if (!card) return;
+    playEnglishTTS(card.word);
   }
 
   function speakCurrentExample(e) {
@@ -2277,10 +2247,10 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       e.preventDefault();
       e.stopPropagation();
     }
-    if (displayedIndices.length === 0) return;
-    const item = allVocab[displayedIndices[currentIndex]];
-    if (item.example) {
-      playEnglishTTS(item.example);
+    const card = deck.currentCard;
+    if (!card) return;
+    if (card.example) {
+      playEnglishTTS(card.example);
     }
   }
 
@@ -2450,24 +2420,14 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       const modeRadio = document.querySelector('input[name="importMode"]:checked');
       const mode = modeRadio ? modeRadio.value : 'append';
 
-      if (mode === 'replace' || allVocab.length === 0) {
-        allVocab = parsed;
-      } else {
-        const existingWordMap = new Map();
-        allVocab.forEach(item => existingWordMap.set(getWordKey(item.word), item));
-        parsed.forEach(item => existingWordMap.set(getWordKey(item.word), item));
-        allVocab = Array.from(existingWordMap.values());
-      }
-
-      saveVocabList();
+      deck.mergeCards(parsed, mode === 'replace' ? 'replace' : 'append');
+      saveDeckSnapshot();
       localStorage.setItem(STORAGE_KEY_GITHUB_URL, rawUrl);
-      updateFilterList();
-      currentIndex = 0;
       renderCard();
       updateStats();
 
       if (statusLabel) statusLabel.innerText = `Loaded ${parsed.length} words`;
-      showToast(`Loaded ${parsed.length} words! Total in deck: ${allVocab.length}`);
+      showToast(`Loaded ${parsed.length} words! Total in deck: ${deck.totalCount}`);
 
       if (isUserTriggered) {
         closeImportModal();
@@ -2518,57 +2478,34 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     btn.textContent = nextTheme === 'dark' ? 'LIGHT' : 'DARK';
   }
 
-  /* ---------------- Vocabulary State ---------------- */
-  function saveVocabList() {
-    localStorage.setItem(STORAGE_KEY_VOCAB, JSON.stringify(allVocab));
+  /* ---------------- Deck Persistence & Study Actions ---------------- */
+  function saveLearningState(snapshot = deck.getSnapshot()) {
+    const { mastered, review } = snapshot;
+    localStorage.setItem(STORAGE_KEY_MASTERED, JSON.stringify(mastered));
+    localStorage.setItem(STORAGE_KEY_REVIEW, JSON.stringify(review));
   }
 
-  function saveLearningState() {
-    localStorage.setItem(STORAGE_KEY_MASTERED, JSON.stringify([...masteredSet]));
-    localStorage.setItem(STORAGE_KEY_REVIEW, JSON.stringify([...reviewSet]));
+  function saveDeckSnapshot() {
+    const snapshot = deck.getSnapshot();
+    localStorage.setItem(STORAGE_KEY_VOCAB, JSON.stringify(snapshot.cards));
+    saveLearningState(snapshot);
   }
 
-  function updateFilterList() {
-    displayedIndices = [];
-    for (let i = 0; i < allVocab.length; i++) {
-      const k = getWordKey(allVocab[i].word);
-      if (currentFilter === 'all') {
-        displayedIndices.push(i);
-      } else if (currentFilter === 'unlearned') {
-        if (!masteredSet.has(k) && !reviewSet.has(k)) {
-          displayedIndices.push(i);
-        }
-      } else if (currentFilter === 'review') {
-        if (reviewSet.has(k)) {
-          displayedIndices.push(i);
-        }
-      } else if (currentFilter === 'mastered') {
-        if (masteredSet.has(k)) {
-          displayedIndices.push(i);
-        }
-      }
-    }
-
-    if (isShuffled) {
-      shuffleArray(displayedIndices);
-    }
-
-    if (currentIndex >= displayedIndices.length) {
-      currentIndex = 0;
-    }
+  function syncShuffleButtonUI() {
+    const btn = document.getElementById('shuffleBtn');
+    if (!btn) return;
+    btn.classList.toggle('active', deck.isShuffled);
+    btn.querySelector('span').innerText = deck.isShuffled ? 'Shuffled (Reset)' : 'Shuffle';
   }
 
-  function shuffleArray(array) {
-    for (let i = array.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [array[i], array[j]] = [array[j], array[i]];
-    }
+  function syncFlipUI() {
+    document.getElementById('flashcard').classList.toggle('is-flipped', deck.isFlipped);
   }
 
   function toggleReverse() {
-    isReversed = !isReversed;
+    deck.toggleReverse();
     const btn = document.getElementById('reverseBtn');
-    if (isReversed) {
+    if (deck.isReversed) {
       btn.classList.add('active');
       btn.querySelector('span').innerText = 'Def ➔ Word';
       showToast('Switched to "Def ➔ Word" reverse mode');
@@ -2577,52 +2514,36 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       btn.querySelector('span').innerText = 'Word ➔ Def';
       showToast('Switched to "Word ➔ Def" standard mode');
     }
-    resetFlip();
     renderCard();
   }
 
   function toggleShuffle() {
-    if (allVocab.length === 0) {
+    if (deck.totalCount === 0 || (deck.visibleCount === 0 && !deck.isShuffled)) {
       showToast('No cards available to shuffle');
       return;
     }
-    isShuffled = !isShuffled;
-    const btn = document.getElementById('shuffleBtn');
-    if (isShuffled) {
-      btn.classList.add('active');
-      btn.querySelector('span').innerText = 'Shuffled (Reset)';
-      shuffleArray(displayedIndices);
-      showToast('Cards shuffled');
-    } else {
-      btn.classList.remove('active');
-      btn.querySelector('span').innerText = 'Shuffle';
-      updateFilterList();
-      showToast('Restored original order');
-    }
-    currentIndex = 0;
-    resetFlip();
+    deck.toggleShuffle();
+    syncShuffleButtonUI();
+    showToast(deck.isShuffled ? 'Cards shuffled' : 'Restored original order');
     renderCard();
   }
 
   function setFilter(filterType) {
-    currentFilter = filterType;
+    deck.setFilter(filterType);
     document.querySelectorAll('.tab-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.filter === filterType);
+      b.classList.toggle('active', b.dataset.filter === deck.filter);
     });
-    updateFilterList();
-    currentIndex = 0;
-    resetFlip();
     renderCard();
     updateStats();
   }
 
   function renderCard() {
-    resetFlip();
+    syncFlipUI();
 
     const emptyView = document.getElementById('emptyStateView');
     const frontContent = document.getElementById('frontContentWrapper');
 
-    if (allVocab.length === 0) {
+    if (deck.totalCount === 0) {
       emptyView.style.display = "flex";
       frontContent.style.display = "none";
       document.getElementById('emptyTitle').innerText = "No vocabulary loaded yet";
@@ -2634,13 +2555,13 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       return;
     }
 
-    if (displayedIndices.length === 0) {
+    if (deck.visibleCount === 0) {
       emptyView.style.display = "flex";
       frontContent.style.display = "none";
       document.getElementById('emptyTitle').innerText = "🎉 No cards in this category!";
       
       const filterNames = { unlearned: 'Unlearned', review: 'Review', mastered: 'Mastered', all: 'All' };
-      document.getElementById('emptyDesc').innerText = `Great job! There are currently no cards in "${filterNames[currentFilter] || ''}". Select another tab above to continue studying.`;
+      document.getElementById('emptyDesc').innerText = `Great job! There are currently no cards in "${filterNames[deck.filter] || ''}". Select another tab above to continue studying.`;
       document.getElementById('emptyBtnGroup').style.display = "none";
       
       document.getElementById('cardCounter').innerText = "0 / 0";
@@ -2653,9 +2574,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     emptyView.style.display = "none";
     frontContent.style.display = "flex";
 
-    const dataIndex = displayedIndices[currentIndex];
-    const item = allVocab[dataIndex];
-    const k = getWordKey(item.word);
+    const card = deck.currentCard;
 
     const frontWordEl = document.getElementById('frontWord');
     const frontPhoneticRow = document.getElementById('frontPhoneticRow');
@@ -2663,19 +2582,19 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     const backWordEl = document.getElementById('backWord');
     const backMeaningEl = document.getElementById('backMeaning');
 
-    if (!isReversed) {
+    if (!deck.isReversed) {
       // 標準模式：正面英文，背面中文與例句
-      frontWordEl.innerText = item.word || '';
+      frontWordEl.innerText = card.word || '';
       frontWordEl.classList.remove('is-reversed-front');
       frontPhoneticRow.style.display = 'flex';
-      document.getElementById('frontPhonetic').innerText = item.phonetic || '';
+      document.getElementById('frontPhonetic').innerText = card.phonetic || '';
       frontHintEl.innerText = 'Click the "Flip Card" button below to view the definition and example';
 
       backWordEl.classList.remove('is-reversed-back');
       backMeaningEl.classList.remove('is-reversed-back');
     } else {
       // Reverse 模式：正面中文，背面英文、中文釋義與例句
-      frontWordEl.innerText = item.meaning || '';
+      frontWordEl.innerText = card.meaning || '';
       frontWordEl.classList.add('is-reversed-front');
       frontPhoneticRow.style.display = 'none';
       frontHintEl.innerText = 'Click the "Flip Card" button below to view the English word and example';
@@ -2684,42 +2603,41 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       backMeaningEl.classList.add('is-reversed-back');
     }
 
-    document.getElementById('frontPos').innerText = item.pos || '';
-    document.getElementById('cardTag').innerText = item.tag || 'Vocabulary';
+    document.getElementById('frontPos').innerText = card.pos || '';
+    document.getElementById('cardTag').innerText = card.tag || 'Vocabulary';
 
-    const isReview = reviewSet.has(k);
-    document.getElementById('starBtn').classList.toggle('active', isReview);
+    document.getElementById('starBtn').classList.toggle('active', deck.isCurrentInReview);
 
     // Back Content
-    backWordEl.innerText = item.word || '';
-    document.getElementById('backPhonetic').innerText = item.phonetic || '';
-    document.getElementById('backPos').innerText = item.pos || '';
-    backMeaningEl.innerText = item.meaning || '';
+    backWordEl.innerText = card.word || '';
+    document.getElementById('backPhonetic').innerText = card.phonetic || '';
+    document.getElementById('backPos').innerText = card.pos || '';
+    backMeaningEl.innerText = card.meaning || '';
 
     const exBox = document.getElementById('exampleBox');
     const exActionGroup = document.getElementById('exampleActionGroup');
-    const hasEnEx = Boolean(item.example && item.example.trim());
-    const hasZhEx = Boolean(item.example_zh && item.example_zh.trim());
+    const hasEnEx = Boolean(card.example && card.example.trim());
+    const hasZhEx = Boolean(card.example_zh && card.example_zh.trim());
 
     if (hasEnEx || hasZhEx) {
       exBox.style.display = "block";
-      document.getElementById('backExample').innerText = item.example || '';
-      document.getElementById('backExampleZh').innerText = item.example_zh || '';
+      document.getElementById('backExample').innerText = card.example || '';
+      document.getElementById('backExampleZh').innerText = card.example_zh || '';
       if (exActionGroup) exActionGroup.style.display = hasEnEx ? "flex" : "none";
     } else {
       exBox.style.display = "none";
     }
 
     const relatedBox = document.getElementById('relatedBox');
-    if (item.related && item.related.trim() !== "") {
+    if (card.related && card.related.trim() !== "") {
       relatedBox.style.display = "block";
-      document.getElementById('backRelated').innerText = item.related;
+      document.getElementById('backRelated').innerText = card.related;
     } else {
       relatedBox.style.display = "none";
     }
 
-    const total = displayedIndices.length;
-    const currentNum = currentIndex + 1;
+    const total = deck.visibleCount;
+    const currentNum = deck.currentIndex + 1;
     document.getElementById('cardCounter').innerText = `${currentNum} / ${total}`;
     const pct = Math.round((currentNum / total) * 100);
     document.getElementById('progressBar').style.width = `${pct}%`;
@@ -2729,7 +2647,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function updateStats() {
-    const stats = getDeckStats();
+    const stats = deck.stats;
     document.getElementById('countAll').innerText = stats.total;
     document.getElementById('countUnlearned').innerText = stats.unlearned;
     document.getElementById('countReview').innerText = stats.review;
@@ -2737,36 +2655,23 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     document.getElementById('deckStatText').innerText = `Mastered ${stats.mastered} · Review ${stats.review} · Unlearned ${stats.unlearned}`;
   }
 
-  function handleCardClick(e) {
-    if (e && e.target && e.target.closest('button')) return;
-    if (displayedIndices.length === 0) return;
-    flipCard();
-  }
-
   function flipCard() {
-    if (displayedIndices.length === 0) return;
-    isFlipped = !isFlipped;
-    document.getElementById('flashcard').classList.toggle('is-flipped', isFlipped);
-  }
-
-  function resetFlip() {
-    isFlipped = false;
-    document.getElementById('flashcard').classList.remove('is-flipped');
+    if (!deck.currentCard) return;
+    deck.flip();
+    syncFlipUI();
   }
 
   function nextCard() {
-    if (displayedIndices.length === 0) return;
+    if (!deck.currentCard) return;
     stopCurrentAudio();
-    currentIndex = (currentIndex + 1) % displayedIndices.length;
-    resetFlip();
+    deck.next();
     renderCard();
   }
 
   function prevCard() {
-    if (displayedIndices.length === 0) return;
+    if (!deck.currentCard) return;
     stopCurrentAudio();
-    currentIndex = (currentIndex - 1 + displayedIndices.length) % displayedIndices.length;
-    resetFlip();
+    deck.prev();
     renderCard();
   }
 
@@ -2775,25 +2680,13 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       e.preventDefault();
       e.stopPropagation();
     }
-    if (displayedIndices.length === 0) return;
-    const item = allVocab[displayedIndices[currentIndex]];
-    const k = getWordKey(item.word);
-    
-    if (reviewSet.has(k)) {
-      reviewSet.delete(k);
-      showToast(`Removed from Review: ${item.word}`);
-    } else {
-      reviewSet.add(k);
-      masteredSet.delete(k);
-      showToast(`Added to Review: ${item.word}`);
-    }
-    
-    saveLearningState();
-    updateStats();
+    const card = deck.currentCard;
+    if (!card) return;
 
-    if (currentFilter !== 'all') {
-      updateFilterList();
-    }
+    const wasInReview = deck.isCurrentInReview;
+    deck.toggleReview();
+    showToast(wasInReview ? `Removed from Review: ${card.word}` : `Added to Review: ${card.word}`);
+    saveLearningState();
     renderCard();
   }
 
@@ -2802,43 +2695,21 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       e.preventDefault();
       e.stopPropagation();
     }
-    if (displayedIndices.length === 0) return;
-    
+    const card = deck.currentCard;
+    if (!card) return;
+
     stopCurrentAudio();
-    const item = allVocab[displayedIndices[currentIndex]];
-    const k = getWordKey(item.word);
-
-    if (status === 'mastered') {
-      masteredSet.add(k);
-      reviewSet.delete(k);
-      showToast(`Mastered: ${item.word}`);
-    } else if (status === 'review') {
-      reviewSet.add(k);
-      masteredSet.delete(k);
-      showToast(`Marked for Review: ${item.word}`);
-    }
-
+    deck.markStatus(status);
+    showToast(status === 'mastered' ? `Mastered: ${card.word}` : `Marked for Review: ${card.word}`);
     saveLearningState();
-    updateStats();
-
-    if (currentFilter !== 'all') {
-      updateFilterList();
-      renderCard();
-    } else {
-      currentIndex = (currentIndex + 1) % displayedIndices.length;
-      resetFlip();
-      renderCard();
-    }
+    renderCard();
   }
 
   function resetProgress() {
-    if (allVocab.length === 0) return;
+    if (deck.totalCount === 0) return;
     if (confirm('Reset all Mastered and Review progress? (Your vocabulary list will not be deleted.)')) {
-      masteredSet.clear();
-      reviewSet.clear();
+      deck.resetProgress();
       saveLearningState();
-      updateFilterList();
-      currentIndex = 0;
       renderCard();
       updateStats();
       showToast('Learning progress has been reset');
@@ -2846,18 +2717,15 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function clearAllVocab() {
-    if (allVocab.length === 0) {
+    if (deck.totalCount === 0) {
       showToast('Deck is already empty');
       return;
     }
-    if (confirm(`⚠️ Warning: Clear all ${allVocab.length} words from the deck? This cannot be undone!`)) {
-      allVocab = [];
-      masteredSet.clear();
-      reviewSet.clear();
+    if (confirm(`⚠️ Warning: Clear all ${deck.totalCount} words from the deck? This cannot be undone!`)) {
+      deck.clear();
       localStorage.removeItem(STORAGE_KEY_VOCAB);
       saveLearningState();
-      updateFilterList();
-      currentIndex = 0;
+      syncShuffleButtonUI();
       renderCard();
       updateStats();
       closeImportModal();
@@ -2870,11 +2738,10 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       e.preventDefault();
       e.stopPropagation();
     }
-    if (displayedIndices.length === 0) return;
-    const textToCopy = allVocab[displayedIndices[currentIndex]].word;
-    if (!textToCopy) return;
-    navigator.clipboard.writeText(textToCopy).then(() => {
-      showToast(`📋 Copied: ${textToCopy}`);
+    const card = deck.currentCard;
+    if (!card || !card.word) return;
+    navigator.clipboard.writeText(card.word).then(() => {
+      showToast(`📋 Copied: ${card.word}`);
     });
   }
 
@@ -2883,8 +2750,9 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       e.preventDefault();
       e.stopPropagation();
     }
-    if (displayedIndices.length === 0) return;
-    const textToCopy = (allVocab[displayedIndices[currentIndex]].example || '').trim();
+    const card = deck.currentCard;
+    if (!card) return;
+    const textToCopy = (card.example || '').trim();
     if (!textToCopy) return;
     navigator.clipboard.writeText(textToCopy).then(() => {
       showToast('📋 Example sentence copied!');
@@ -2980,27 +2848,13 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     }
 
     const mode = document.querySelector('input[name="importMode"]:checked').value;
-
-    if (mode === 'replace') {
-      allVocab = parsed;
-      masteredSet.clear();
-      reviewSet.clear();
-      saveLearningState();
-    } else {
-      const existingWordMap = new Map();
-      allVocab.forEach(item => existingWordMap.set(getWordKey(item.word), item));
-      parsed.forEach(item => existingWordMap.set(getWordKey(item.word), item));
-      allVocab = Array.from(existingWordMap.values());
-    }
-
-    saveVocabList();
-    updateFilterList();
-    currentIndex = 0;
+    deck.mergeCards(parsed, mode === 'replace' ? 'replace' : 'append');
+    saveDeckSnapshot();
     renderCard();
     updateStats();
     closeImportModal();
     document.getElementById('pasteInput').value = '';
-    showToast(`Imported ${parsed.length} words! Total in deck: ${allVocab.length}`);
+    showToast(`Imported ${parsed.length} words! Total in deck: ${deck.totalCount}`);
   }
 
   function downloadTemplateCsv() {
@@ -3017,15 +2871,16 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function exportVocabCSV() {
-    if (allVocab.length === 0) {
+    const cards = deck.cards;
+    if (cards.length === 0) {
       showToast('Deck is empty; nothing to export');
       return;
     }
 
     let csvContent = "Word,Phonetic,Part of Speech,Meaning,Example,Example Translation,Related Words,Tags\n";
-    allVocab.forEach(item => {
+    cards.forEach(card => {
       const escape = (text) => `"${(text || '').replace(/"/g, '""')}"`;
-      csvContent += `${escape(item.word)},${escape(item.phonetic)},${escape(item.pos)},${escape(item.meaning)},${escape(item.example)},${escape(item.example_zh)},${escape(item.related)},${escape(item.tag)}\n`;
+      csvContent += `${escape(card.word)},${escape(card.phonetic)},${escape(card.pos)},${escape(card.meaning)},${escape(card.example)},${escape(card.example_zh)},${escape(card.related)},${escape(card.tag)}\n`;
     });
 
     const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -3033,8 +2888,44 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     link.href = URL.createObjectURL(blob);
     link.download = `Vocabulary_Backup_${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
-    showToast(`Exported ${allVocab.length} words!`);
+    showToast(`Exported ${cards.length} words!`);
   }
+
+  // Bridge inline HTML event handlers onto window for ES Module scope
+  Object.assign(window, {
+    setFilter,
+    toggleReverse,
+    toggleShuffle,
+    resetProgress,
+    toggleStar,
+    markCardStatus,
+    prevCard,
+    flipCard,
+    nextCard,
+    speakCurrentWord,
+    speakCurrentExample,
+    copyCurrentWord,
+    copyCurrentExample,
+    saveTtsApiKey,
+    clearTtsApiKey,
+    changeTtsLanguage,
+    changeTtsVoice,
+    refreshGoogleCloudVoices,
+    previewTtsVoice,
+    previewTtsSpeedLabel,
+    changeTtsSpeed,
+    resetTtsSpeed,
+    syncFromGitHub,
+    openImportModal,
+    closeImportModal,
+    handleModalOverlayClick,
+    fetchCustomUrl,
+    handleFileSelect,
+    downloadTemplateCsv,
+    exportVocabCSV,
+    clearAllVocab,
+    processImport,
+  });
 
   // Run
   initApp();
