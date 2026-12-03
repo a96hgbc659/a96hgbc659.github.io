@@ -8,6 +8,7 @@ import {
   parseDelimitedCards,
   parseGvizTableCards,
   parseSheetSource,
+  isSheetTabBound,
   buildSheetCsvUrl,
   buildSheetJsonpUrl,
   buildSheetsApiTabsUrl,
@@ -237,7 +238,7 @@ describe('Sheet Source URL parsing, builders, and Sheets API v4 metadata', () =>
       url: stdUrl,
       spreadsheetId: '1AbC_xYz-99',
       tabName: 'JLPT N3',
-      gid: '12345',
+      gid: null,
     });
     assert.equal(
       buildSheetCsvUrl(byTabName),
@@ -537,6 +538,49 @@ describe('Workspace: initialization, persistence, and legacy migration', () => {
     assert.equal(ws2.decks.length, 2);
     assert.equal(ws2.activeDeck.totalCount, 2);
   });
+
+  it('normalizes uppercase and whitespace-padded legacy mastered/review keys during migration', () => {
+    const storage = createMemoryStorage({
+      toeic_pure_vocab_list: JSON.stringify([
+        { word: 'Contract', meaning: '合約' },
+        { word: 'Apple', meaning: '蘋果' },
+        { word: 'Budget', meaning: '預算' },
+      ]),
+      toeic_cards_mastered: JSON.stringify(['Contract', '  ', '']),
+      toeic_cards_review: JSON.stringify([' apple ', 'APPLE']),
+      jp_vocab_list: JSON.stringify([
+        { word: ' 航空 ', phonetic: '[こうくう]', meaning: '航空' },
+        { word: '空港', phonetic: '[くうこう]', meaning: '機場' },
+      ]),
+      jp_vocab_mastered: JSON.stringify([' 航空 ']),
+      jp_vocab_review: JSON.stringify(['', '   ']),
+    });
+
+    const ws = createWorkspace({ storage });
+    assert.equal(ws.decks.length, 2);
+
+    // English deck preserves normalized mastered & review progress
+    assert.equal(ws.activeDeckRecord.name, 'English');
+    assert.deepEqual(ws.activeDeck.stats, {
+      total: 3,
+      unlearned: 1,
+      review: 1,
+      mastered: 1,
+    });
+    assert.deepEqual(ws.activeDeck.getSnapshot().mastered, ['contract']);
+    assert.deepEqual(ws.activeDeck.getSnapshot().review, ['apple']);
+
+    // Japanese deck preserves normalized mastered progress and drops empty keys
+    const jpDeck = ws.getDeck(ws.decks[1].id);
+    assert.deepEqual(jpDeck.stats, {
+      total: 2,
+      unlearned: 1,
+      review: 0,
+      mastered: 1,
+    });
+    assert.deepEqual(jpDeck.getSnapshot().mastered, ['航空']);
+    assert.deepEqual(jpDeck.getSnapshot().review, []);
+  });
 });
 
 describe('Workspace: multi-Deck CRUD and strict state isolation', () => {
@@ -750,5 +794,35 @@ describe('Workspace: Sheet Source syncing, local import, and multi-tab registrat
     assert.equal(n3Deck.sheetSource.type, 'standard');
     assert.equal(n3Deck.sheetSource.spreadsheetId, 'multiTabSheet1');
     assert.equal(n3Deck.sheetSource.gid, '200');
+  });
+
+  it('clears gid when tabName is provided on a #gid=0 URL and does not block adding the real gid=0 tab', () => {
+    const urlWithGidZero = 'https://docs.google.com/spreadsheets/d/multiTabSheet1/edit#gid=0';
+    const parsed = parseSheetSource(urlWithGidZero, { tabName: 'N3' });
+    assert.equal(parsed.tabName, 'N3');
+    assert.equal(parsed.gid, null);
+
+    const ws = createWorkspace({ storage: createMemoryStorage() });
+    ws.updateDeckSettings(ws.activeDeckId, {
+      name: 'N3',
+      sheetSource: { url: urlWithGidZero, tabName: 'N3' },
+    });
+
+    // Helper checks: gid=0 ("TOEIC") is NOT bound, while "N3" / "n3" IS bound
+    assert.equal(isSheetTabBound(ws.decks, 'multiTabSheet1', { title: 'TOEIC', gid: '0' }), false);
+    assert.equal(isSheetTabBound(ws.decks, 'multiTabSheet1', { title: 'N3', gid: '200' }), true);
+    assert.equal(isSheetTabBound(ws.decks, 'multiTabSheet1', { title: 'n3', gid: '200' }), true);
+
+    // Adding tabs must add the real gid=0 tab and skip the already-bound N3 tab
+    const result = ws.addDecksFromSheetTabs(urlWithGidZero, [
+      { title: 'TOEIC', gid: '0' },
+      { title: 'n3', gid: '200' },
+    ]);
+
+    assert.equal(result.added.length, 1);
+    assert.equal(result.added[0].name, 'TOEIC');
+    assert.equal(result.added[0].sheetSource.gid, '0');
+    assert.equal(result.skipped.length, 1);
+    assert.equal(result.skipped[0].title, 'n3');
   });
 });

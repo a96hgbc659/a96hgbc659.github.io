@@ -188,6 +188,14 @@ const PUBLISHED_SHEET_RE =
 const STANDARD_SHEET_RE =
   /docs\.google\.com\/(?:a\/[^/]+\/)?spreadsheets\/(?:u\/\d+\/)?d\/(?!e\/)([a-zA-Z0-9-_]+)/;
 
+function assertPublishedSourceHasNoTabName(tabName) {
+  if (tabName) {
+    throw new Error(
+      'Published Google Sheets (/d/e/) links do not support tab names (sheet=). Provide a gid instead or use a standard /spreadsheets/d/<id>/ link.',
+    );
+  }
+}
+
 export function parseSheetSource(rawUrl, { tabName = '', gid = '' } = {}) {
   const url = String(rawUrl ?? '').trim();
   if (!url) return null;
@@ -201,11 +209,7 @@ export function parseSheetSource(rawUrl, { tabName = '', gid = '' } = {}) {
 
   const pubMatch = url.match(PUBLISHED_SHEET_RE);
   if (pubMatch) {
-    if (resolvedTabName) {
-      throw new Error(
-        'Published Google Sheets (/d/e/) links do not support tab names (sheet=). Provide a gid instead or use a standard /spreadsheets/d/<id>/ link.',
-      );
-    }
+    assertPublishedSourceHasNoTabName(resolvedTabName);
     return {
       type: 'published',
       url,
@@ -222,7 +226,7 @@ export function parseSheetSource(rawUrl, { tabName = '', gid = '' } = {}) {
       url,
       spreadsheetId: stdMatch[1],
       tabName: resolvedTabName || null,
-      gid: resolvedGid || (resolvedTabName ? null : '0'),
+      gid: resolvedTabName ? null : resolvedGid || '0',
     };
   }
 
@@ -230,6 +234,25 @@ export function parseSheetSource(rawUrl, { tabName = '', gid = '' } = {}) {
     type: 'direct',
     url,
   };
+}
+
+export function isSheetTabBound(decks, spreadsheetId, tab) {
+  if (!Array.isArray(decks) || !spreadsheetId || !tab) return false;
+  const targetGid =
+    tab.gid != null && String(tab.gid).trim() !== '' ? String(tab.gid).trim() : null;
+  const targetTitle = String(tab.title ?? '').trim().toLowerCase();
+
+  return decks.some((deckOrEntry) => {
+    const src = deckOrEntry?.sheetSource;
+    if (!src || src.type !== 'standard' || src.spreadsheetId !== spreadsheetId) {
+      return false;
+    }
+    const existingTabName = String(src.tabName ?? '').trim().toLowerCase();
+    if (existingTabName) {
+      return Boolean(targetTitle) && existingTabName === targetTitle;
+    }
+    return targetGid !== null && src.gid != null && String(src.gid).trim() === targetGid;
+  });
 }
 
 export function buildSheetCsvUrl(sheetSource) {
@@ -246,11 +269,7 @@ export function buildSheetCsvUrl(sheetSource) {
   }
 
   if (sheetSource.type === 'published') {
-    if (sheetSource.tabName) {
-      throw new Error(
-        'Published Google Sheets (/d/e/) links do not support tab names (sheet=). Provide a gid instead or use a standard /spreadsheets/d/<id>/ link.',
-      );
-    }
+    assertPublishedSourceHasNoTabName(sheetSource.tabName);
     const gidPart = sheetSource.gid
       ? `&gid=${encodeURIComponent(sheetSource.gid)}&single=true`
       : '';
@@ -375,10 +394,8 @@ function normalizeSheetSourceInput(input) {
   if (typeof input === 'string') return parseSheetSource(input);
   if (typeof input === 'object') {
     if (input.type === 'standard' || input.type === 'published' || input.type === 'direct') {
-      if (input.type === 'published' && input.tabName) {
-        throw new Error(
-          'Published Google Sheets (/d/e/) links do not support tab names (sheet=). Provide a gid instead or use a standard /spreadsheets/d/<id>/ link.',
-        );
+      if (input.type === 'published') {
+        assertPublishedSourceHasNoTabName(input.tabName);
       }
       return { ...input };
     }
@@ -390,6 +407,20 @@ function normalizeSheetSourceInput(input) {
     }
   }
   return null;
+}
+
+function normalizeLegacyKeys(rawKeys) {
+  if (!Array.isArray(rawKeys)) return [];
+  const normalized = [];
+  const seen = new Set();
+  for (const rawKey of rawKeys) {
+    const key = String(rawKey ?? '').trim().toLowerCase();
+    if (key && !seen.has(key)) {
+      seen.add(key);
+      normalized.push(key);
+    }
+  }
+  return normalized;
 }
 
 function createDefaultIdGenerator() {
@@ -486,9 +517,9 @@ export function createWorkspace({
     const rawCards = safeJsonParse(storage.getItem(keys.cards), []);
     const cards = Array.isArray(rawCards) ? rawCards : [];
     const rawMastered = safeJsonParse(storage.getItem(keys.mastered), []);
-    const mastered = Array.isArray(rawMastered) ? rawMastered : [];
+    const mastered = normalizeLegacyKeys(rawMastered);
     const rawReview = safeJsonParse(storage.getItem(keys.review), []);
-    const review = Array.isArray(rawReview) ? rawReview : [];
+    const review = normalizeLegacyKeys(rawReview);
     const sheetUrl = String(storage.getItem(keys.sheetUrl) ?? '').trim();
 
     if (cards.length === 0 && mastered.length === 0 && review.length === 0 && !sheetUrl) {
@@ -717,15 +748,7 @@ export function createWorkspace({
         const gid = String(tab.gid ?? '0').trim();
         if (!title) continue;
 
-        const duplicate = entries.some((entry) => {
-          const src = entry.sheetSource;
-          if (!src || src.type !== 'standard' || src.spreadsheetId !== baseSource.spreadsheetId) {
-            return false;
-          }
-          if (src.gid != null && String(src.gid) === gid) return true;
-          if (src.tabName && src.tabName === title) return true;
-          return false;
-        });
+        const duplicate = isSheetTabBound(entries, baseSource.spreadsheetId, { title, gid });
 
         if (duplicate) {
           skipped.push({ title, gid });

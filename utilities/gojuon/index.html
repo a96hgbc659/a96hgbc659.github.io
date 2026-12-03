@@ -844,7 +844,7 @@
           <div class="card-top" style="margin-bottom: auto;">
             <span class="tag-chip" id="kanaBackTag">平假名 - 清音</span>
             <div style="display:flex; gap:6px;">
-              <button class="audio-btn" type="button" title="播放發音" onclick="speakCurrentItem(event)">
+              <button class="audio-btn" type="button" title="播放發音" onclick="speakCurrentCard(event)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
               </button>
               <button class="audio-btn" type="button" title="複製假名" onclick="copyCurrentWord(event)">
@@ -1342,7 +1342,7 @@
     }
   }
 
-  function speakCurrentItem(e) {
+  function speakCurrentCard(e) {
     if (e) {
       e.preventDefault();
       e.stopPropagation();
@@ -1463,7 +1463,7 @@
     flipCard,
     nextCard,
     copyCurrentWord,
-    speakCurrentItem,
+    speakCurrentCard,
     saveTtsApiKey,
     clearTtsApiKey,
     changeTtsVoice,

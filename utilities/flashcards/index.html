@@ -1435,7 +1435,7 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
         <span>Shuffle</span>
       </button>
-      <button class="tool-btn" type="button" onclick="syncFromGitHub()" title="Resync from source">
+      <button class="tool-btn" type="button" onclick="syncActiveSheetSource()" title="Resync from Sheet Source">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
         <span>Sync</span>
       </button>
@@ -1489,7 +1489,7 @@
             <button class="empty-cta-btn" type="button" onclick="openImportModal()">
               <span>Import / Settings</span>
             </button>
-            <button class="empty-secondary-btn" type="button" onclick="syncFromGitHub()">
+            <button class="empty-secondary-btn" type="button" onclick="syncActiveSheetSource()">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
               <span>Sync Sheet Source</span>
             </button>
@@ -1755,14 +1755,14 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
             Sheet Source (Active Deck)
           </span>
-          <span style="font-size:0.75rem; color:var(--text-muted);" id="githubFetchStatus">Ready</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);" id="sheetSourceStatus">Ready</span>
         </div>
         <p style="font-size:0.78rem; color:var(--text-muted); line-height:1.4;">
           Bind a <strong>Google Sheets URL</strong> (standard link + optional tab name, or direct <code>gid=</code> / <code>/d/e/</code> published link) or Raw CSV URL to the active Deck (zero API key required; set sharing to "Anyone with the link can view"):
         </p>
         <div class="tts-field">
-          <label class="tts-field-label" for="githubUrlInput">Spreadsheet or CSV URL</label>
-          <input type="text" class="github-url-input" id="githubUrlInput" value="" placeholder="https://docs.google.com/spreadsheets/d/.../edit#gid=0">
+          <label class="tts-field-label" for="sheetSourceUrlInput">Spreadsheet or CSV URL</label>
+          <input type="text" class="github-url-input" id="sheetSourceUrlInput" value="" placeholder="https://docs.google.com/spreadsheets/d/.../edit#gid=0">
         </div>
         <div class="tts-field">
           <label class="tts-field-label" for="sheetTabNameInput">Tab Name (Optional · Standard /spreadsheets/d/&lt;id&gt;/ links only)</label>
@@ -1840,6 +1840,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     resolveDefaultShowFrontPhonetic,
     extractKanaReading,
     parseSheetSource,
+    isSheetTabBound,
     fetchSheetTabs,
   } from '../shared/workspace.js';
 
@@ -1966,14 +1967,6 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   // Workspace State (hydrates saved Decks or automatically migrates legacy English/Japanese data)
   const workspace = createWorkspace({ storage: localStorage });
 
-  function getActiveDeck() {
-    return workspace.activeDeck;
-  }
-
-  function getActiveDeckRecord() {
-    return workspace.activeDeckRecord;
-  }
-
   function loadSavedVoicesByLang() {
     const map = {};
     try {
@@ -2070,7 +2063,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function syncToolbarUI() {
-    const deck = getActiveDeck();
+    const deck = workspace.activeDeck;
     document.querySelectorAll('.tab-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.filter === deck.filter);
     });
@@ -2083,7 +2076,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function syncDeckSettingsUI() {
-    const rec = getActiveDeckRecord();
+    const rec = workspace.activeDeckRecord;
     if (!rec) return;
 
     const badge = document.getElementById('activeDeckModalBadge');
@@ -2096,8 +2089,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
 
     const langSelect = document.getElementById('deckLangSelect');
     if (langSelect) {
-      const hasOption = Array.from(langSelect.options).some((opt) => opt.value === rec.language);
-      langSelect.value = hasOption ? rec.language : 'auto';
+      populateDeckLanguageSelect(langSelect, rec.language, 'Auto-detect per Card (Recommended)');
     }
 
     const showFrontCheckbox = document.getElementById('deckShowFrontPhonetic');
@@ -2105,7 +2097,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       showFrontCheckbox.checked = Boolean(rec.showFrontPhonetic);
     }
 
-    const urlInput = document.getElementById('githubUrlInput');
+    const urlInput = document.getElementById('sheetSourceUrlInput');
     if (urlInput) {
       urlInput.value = rec.sheetSource?.url || '';
     }
@@ -2115,7 +2107,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       tabNameInput.value = rec.sheetSource?.tabName || '';
     }
 
-    const fetchStatus = document.getElementById('githubFetchStatus');
+    const fetchStatus = document.getElementById('sheetSourceStatus');
     if (fetchStatus) {
       if (!rec.sheetSource) {
         fetchStatus.innerText = 'Not configured';
@@ -2441,6 +2433,40 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     return ttsLang || 'en-US';
   }
 
+  const BUILTIN_DECK_LANGUAGES = ['en', 'ja', 'cmn', 'ko', 'es', 'fr', 'de', 'it', 'pt'];
+
+  function populateDeckLanguageSelect(selectEl, currentValue, autoLabel) {
+    if (!selectEl) return;
+
+    const langSet = new Set(BUILTIN_DECK_LANGUAGES);
+    ttsVoicesCatalog.forEach((v) => langSet.add(getBaseLanguageCode(v.languageCode)));
+    const normalizedCurrent = String(currentValue || 'auto').trim() || 'auto';
+    if (normalizedCurrent !== 'auto') {
+      langSet.add(normalizedCurrent);
+    }
+
+    const languages = Array.from(langSet).sort((a, b) => {
+      if (a === 'en') return -1;
+      if (b === 'en') return 1;
+      return getLanguageDisplayName(a).localeCompare(getLanguageDisplayName(b));
+    });
+
+    selectEl.innerHTML = '';
+    const autoOpt = document.createElement('option');
+    autoOpt.value = 'auto';
+    autoOpt.textContent = autoLabel;
+    selectEl.appendChild(autoOpt);
+
+    languages.forEach((code) => {
+      const opt = document.createElement('option');
+      opt.value = code;
+      opt.textContent = getLanguageDisplayName(code);
+      selectEl.appendChild(opt);
+    });
+
+    selectEl.value = normalizedCurrent;
+  }
+
   function populateTtsLanguages() {
     const langSelect = document.getElementById('ttsLangSelect');
     if (!langSelect) return;
@@ -2467,6 +2493,13 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     }
     langSelect.value = ttsLang;
     populateTtsVoices();
+
+    const deckLangSelect = document.getElementById('deckLangSelect');
+    const activeDeckLang = workspace.activeDeckRecord?.language || deckLangSelect?.value || 'auto';
+    populateDeckLanguageSelect(deckLangSelect, activeDeckLang, 'Auto-detect per Card (Recommended)');
+
+    const newDeckLangSelect = document.getElementById('newDeckLangSelect');
+    populateDeckLanguageSelect(newDeckLangSelect, newDeckLangSelect?.value || 'auto', 'Auto');
   }
 
   function populateTtsVoices() {
@@ -2879,9 +2912,9 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       e.preventDefault();
       e.stopPropagation();
     }
-    const card = getActiveDeck().currentCard;
+    const card = workspace.activeDeck.currentCard;
     if (!card) return;
-    const rec = getActiveDeckRecord();
+    const rec = workspace.activeDeckRecord;
     const lang = resolveCardLanguage(card, rec ? rec.language : 'auto');
     const spokenText = lang === 'ja' ? extractKanaReading(card.word, card.phonetic) : card.word;
     playTTS(spokenText, lang);
@@ -2892,9 +2925,9 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       e.preventDefault();
       e.stopPropagation();
     }
-    const card = getActiveDeck().currentCard;
+    const card = workspace.activeDeck.currentCard;
     if (!card || !card.example) return;
-    const rec = getActiveDeckRecord();
+    const rec = workspace.activeDeckRecord;
     const deckLang = rec ? rec.language : 'auto';
     const lang = deckLang && deckLang !== 'auto'
       ? deckLang
@@ -2987,7 +3020,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   async function syncActiveDeckFromSource(rawUrlOverride = null, tabNameOverride = '') {
-    const statusLabel = document.getElementById('githubFetchStatus');
+    const statusLabel = document.getElementById('sheetSourceStatus');
     setSheetSourceError('');
 
     if (rawUrlOverride !== null) {
@@ -3037,8 +3070,8 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     }
   }
 
-  function syncFromGitHub() {
-    const rec = getActiveDeckRecord();
+  function syncActiveSheetSource() {
+    const rec = workspace.activeDeckRecord;
     if (!rec || !rec.sheetSource) {
       openImportModal();
       showToast('Configure a Sheet Source URL for this Deck first.');
@@ -3048,28 +3081,13 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function fetchCustomUrl() {
-    const url = document.getElementById('githubUrlInput').value.trim();
+    const url = document.getElementById('sheetSourceUrlInput').value.trim();
     const tabName = (document.getElementById('sheetTabNameInput')?.value || '').trim();
     if (!url) {
       setSheetSourceError('Please enter a valid Google Sheets or CSV URL.');
       return;
     }
     syncActiveDeckFromSource(url, tabName);
-  }
-
-  function isTabAlreadyBound(spreadsheetId, tab) {
-    if (!spreadsheetId || !tab) return false;
-    const gidStr = String(tab.gid ?? '0');
-    const titleStr = String(tab.title ?? '').trim();
-    return workspace.decks.some((rec) => {
-      const src = rec.sheetSource;
-      if (!src || src.type !== 'standard' || src.spreadsheetId !== spreadsheetId) {
-        return false;
-      }
-      if (src.gid != null && String(src.gid) === gidStr) return true;
-      if (src.tabName && src.tabName === titleStr) return true;
-      return false;
-    });
   }
 
   function renderDiscoveredTabs() {
@@ -3090,7 +3108,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
 
     let newTabCount = 0;
     discoveredTabs.forEach((tab, index) => {
-      const existing = isTabAlreadyBound(discoveredTabsSpreadsheetId, tab);
+      const existing = isSheetTabBound(workspace.decks, discoveredTabsSpreadsheetId, tab);
       if (!existing) newTabCount += 1;
 
       const row = document.createElement('div');
@@ -3141,8 +3159,8 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       return;
     }
 
-    const inputUrl = (document.getElementById('githubUrlInput')?.value || '').trim();
-    const rec = getActiveDeckRecord();
+    const inputUrl = (document.getElementById('sheetSourceUrlInput')?.value || '').trim();
+    const rec = workspace.activeDeckRecord;
     const url = inputUrl || rec?.sheetSource?.url || '';
     if (!url) {
       setSheetSourceError('Paste a standard Google Sheets (/spreadsheets/d/<id>/) URL first.');
@@ -3218,12 +3236,8 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   /* ---------------- Deck Persistence & Study Actions ---------------- */
-  function saveWorkspaceState() {
-    workspace.save();
-  }
-
   function syncShuffleButtonUI() {
-    const deck = getActiveDeck();
+    const deck = workspace.activeDeck;
     const btn = document.getElementById('shuffleBtn');
     if (!btn) return;
     btn.classList.toggle('active', deck.isShuffled);
@@ -3231,12 +3245,12 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function syncFlipUI() {
-    const deck = getActiveDeck();
+    const deck = workspace.activeDeck;
     document.getElementById('flashcard').classList.toggle('is-flipped', deck.isFlipped);
   }
 
   function toggleReverse() {
-    const deck = getActiveDeck();
+    const deck = workspace.activeDeck;
     deck.toggleReverse();
     const btn = document.getElementById('reverseBtn');
     if (deck.isReversed) {
@@ -3252,7 +3266,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function toggleShuffle() {
-    const deck = getActiveDeck();
+    const deck = workspace.activeDeck;
     if (deck.totalCount === 0 || (deck.visibleCount === 0 && !deck.isShuffled)) {
       showToast('No Cards available to shuffle');
       return;
@@ -3264,7 +3278,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function setFilter(filterType) {
-    const deck = getActiveDeck();
+    const deck = workspace.activeDeck;
     deck.setFilter(filterType);
     document.querySelectorAll('.tab-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.filter === deck.filter);
@@ -3274,8 +3288,8 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function renderCard() {
-    const deck = getActiveDeck();
-    const rec = getActiveDeckRecord();
+    const deck = workspace.activeDeck;
+    const rec = workspace.activeDeckRecord;
     syncFlipUI();
 
     const emptyView = document.getElementById('emptyStateView');
@@ -3391,7 +3405,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function updateStats() {
-    const stats = getActiveDeck().stats;
+    const stats = workspace.activeDeck.stats;
     document.getElementById('countAll').innerText = stats.total;
     document.getElementById('countUnlearned').innerText = stats.unlearned;
     document.getElementById('countReview').innerText = stats.review;
@@ -3400,14 +3414,14 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function flipCard() {
-    const deck = getActiveDeck();
+    const deck = workspace.activeDeck;
     if (!deck.currentCard) return;
     deck.flip();
     syncFlipUI();
   }
 
   function nextCard() {
-    const deck = getActiveDeck();
+    const deck = workspace.activeDeck;
     if (!deck.currentCard) return;
     stopCurrentAudio();
     deck.next();
@@ -3415,7 +3429,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function prevCard() {
-    const deck = getActiveDeck();
+    const deck = workspace.activeDeck;
     if (!deck.currentCard) return;
     stopCurrentAudio();
     deck.prev();
@@ -3427,14 +3441,14 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       e.preventDefault();
       e.stopPropagation();
     }
-    const deck = getActiveDeck();
+    const deck = workspace.activeDeck;
     const card = deck.currentCard;
     if (!card) return;
 
     const wasInReview = deck.isCurrentInReview;
     deck.toggleReview();
     showToast(wasInReview ? `Removed from Review: ${card.word}` : `Added to Review: ${card.word}`);
-    saveWorkspaceState();
+    workspace.save();
     renderCard();
   }
 
@@ -3443,24 +3457,24 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       e.preventDefault();
       e.stopPropagation();
     }
-    const deck = getActiveDeck();
+    const deck = workspace.activeDeck;
     const card = deck.currentCard;
     if (!card) return;
 
     stopCurrentAudio();
     deck.markStatus(status);
     showToast(status === 'mastered' ? `Mastered: ${card.word}` : `Marked for Review: ${card.word}`);
-    saveWorkspaceState();
+    workspace.save();
     renderCard();
   }
 
   function resetProgress() {
-    const deck = getActiveDeck();
+    const deck = workspace.activeDeck;
     if (deck.totalCount === 0) return;
-    const rec = getActiveDeckRecord();
+    const rec = workspace.activeDeckRecord;
     if (confirm(`Reset all Mastered and Review progress in "${rec ? rec.name : 'this Deck'}"? (Your Cards will not be deleted.)`)) {
       deck.resetProgress();
-      saveWorkspaceState();
+      workspace.save();
       renderCard();
       updateStats();
       showToast('Learning progress has been reset');
@@ -3468,15 +3482,15 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function clearAllVocab() {
-    const deck = getActiveDeck();
-    const rec = getActiveDeckRecord();
+    const deck = workspace.activeDeck;
+    const rec = workspace.activeDeckRecord;
     if (deck.totalCount === 0) {
       showToast('Deck is already empty');
       return;
     }
     if (confirm(`⚠️ Warning: Clear all ${deck.totalCount} Cards from "${rec ? rec.name : 'this Deck'}"? This cannot be undone!`)) {
       deck.clear();
-      saveWorkspaceState();
+      workspace.save();
       renderDeckSwitcher();
       syncToolbarUI();
       syncDeckSettingsUI();
@@ -3492,7 +3506,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       e.preventDefault();
       e.stopPropagation();
     }
-    const card = getActiveDeck().currentCard;
+    const card = workspace.activeDeck.currentCard;
     if (!card || !card.word) return;
     navigator.clipboard.writeText(card.word).then(() => {
       showToast(`📋 Copied: ${card.word}`);
@@ -3504,7 +3518,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       e.preventDefault();
       e.stopPropagation();
     }
-    const card = getActiveDeck().currentCard;
+    const card = workspace.activeDeck.currentCard;
     if (!card) return;
     const textToCopy = (card.example || '').trim();
     if (!textToCopy) return;
@@ -3584,8 +3598,8 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function exportVocabCSV() {
-    const deck = getActiveDeck();
-    const rec = getActiveDeckRecord();
+    const deck = workspace.activeDeck;
+    const rec = workspace.activeDeckRecord;
     const cards = deck.cards;
     if (cards.length === 0) {
       showToast('Deck is empty; nothing to export');
@@ -3637,7 +3651,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     previewTtsSpeedLabel,
     changeTtsSpeed,
     resetTtsSpeed,
-    syncFromGitHub,
+    syncActiveSheetSource,
     openImportModal,
     closeImportModal,
     handleModalOverlayClick,
