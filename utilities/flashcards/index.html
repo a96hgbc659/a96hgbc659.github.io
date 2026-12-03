@@ -1439,9 +1439,13 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
         <span>Sync</span>
       </button>
-      <button class="tool-btn" id="importSettingBtn" type="button" onclick="openImportModal()">
+      <button class="tool-btn" id="importSettingBtn" type="button" onclick="openImportModal()" title="Manage Decks, Sheet Source, and CSV/TSV Import">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-        <span>Import / Settings</span>
+        <span>Import / Decks</span>
+      </button>
+      <button class="tool-btn" id="ttsSettingBtn" type="button" onclick="openTtsModal()" title="Configure Google Cloud TTS voice and speech speed">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+        <span>TTS Settings</span>
       </button>
       <button class="tool-btn" type="button" onclick="resetProgress()" title="Reset mastered and review progress">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></svg>
@@ -1487,7 +1491,7 @@
           <p class="empty-desc" id="emptyDesc">Import a CSV/TSV file, paste vocabulary directly, or bind a public <strong>Google Sheets</strong> Sheet Source in Settings.</p>
           <div class="empty-btn-group" id="emptyBtnGroup">
             <button class="empty-cta-btn" type="button" onclick="openImportModal()">
-              <span>Import / Settings</span>
+              <span>Import / Decks</span>
             </button>
             <button class="empty-secondary-btn" type="button" onclick="syncActiveSheetSource()">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
@@ -1571,11 +1575,11 @@
   </footer>
 </div>
 
-<!-- Import & Settings Modal Dialog -->
+<!-- Import & Deck Modal Dialog -->
 <div class="modal-overlay" id="importModal" onclick="handleModalOverlayClick(event)">
   <div class="modal-dialog">
     <div class="modal-header">
-      <h3>Deck, Voice &amp; Import Settings</h3>
+      <h3>Decks &amp; Import</h3>
       <button class="modal-close-btn" type="button" onclick="closeImportModal()">&times;</button>
     </div>
     <div class="modal-body">
@@ -1648,6 +1652,96 @@
         </div>
       </div>
 
+      <!-- Sheet Source Sync Section -->
+      <div class="github-sync-card" id="sheetSourceSection">
+        <div class="github-sync-header">
+          <span class="github-sync-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+            Sheet Source (Active Deck)
+          </span>
+          <span style="font-size:0.75rem; color:var(--text-muted);" id="sheetSourceStatus">Ready</span>
+        </div>
+        <p style="font-size:0.78rem; color:var(--text-muted); line-height:1.4;">
+          Bind a <strong>Google Sheets URL</strong> (standard link + optional tab name, or direct <code>gid=</code> / <code>/d/e/</code> published link) or Raw CSV URL to the active Deck (zero API key required; set sharing to "Anyone with the link can view"):
+        </p>
+        <div class="tts-field">
+          <label class="tts-field-label" for="sheetSourceUrlInput">Spreadsheet or CSV URL</label>
+          <input type="text" class="github-url-input" id="sheetSourceUrlInput" value="" placeholder="https://docs.google.com/spreadsheets/d/.../edit#gid=0">
+        </div>
+        <div class="tts-field">
+          <label class="tts-field-label" for="sheetTabNameInput">Tab Name (Optional · Standard /spreadsheets/d/&lt;id&gt;/ links only)</label>
+          <div class="github-url-input-group">
+            <input type="text" class="github-url-input" id="sheetTabNameInput" value="" placeholder="e.g. TOEIC, JLPT N3 (leave blank to use gid= from URL)" style="font-family:inherit;">
+            <button class="github-fetch-btn" type="button" onclick="fetchCustomUrl()">Bind &amp; Sync</button>
+          </div>
+        </div>
+        <div class="sheet-error-msg" id="sheetSourceError" role="alert"></div>
+
+        <div class="sheet-tabs-toolbar">
+          <button class="btn-secondary" type="button" id="fetchAllTabsBtn" onclick="discoverSheetTabs()" disabled style="padding:7px 12px; white-space:nowrap;">Fetch All Tabs</button>
+          <span class="sheet-tabs-hint" id="sheetTabsApiHint">Requires Google Cloud API Key (set in TTS Settings) with Sheets API enabled</span>
+        </div>
+
+        <div class="sheet-tabs-picker" id="sheetTabsPicker">
+          <div class="github-sync-header">
+            <span style="font-size:0.8rem; font-weight:600; color:var(--text-main);" id="sheetTabsSummary">Discovered Tabs</span>
+            <button class="deck-mini-btn" type="button" onclick="clearDiscoveredTabs()">Close</button>
+          </div>
+          <div class="sheet-tabs-list" id="sheetTabsList"></div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button class="github-fetch-btn" type="button" id="addSelectedTabsBtn" onclick="addSelectedSheetTabs()">Add Selected Tabs as Decks</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="import-dropzone" onclick="triggerCsvFileInput()">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+        <span class="dropzone-title">Upload Local CSV / TSV File</span>
+        <span class="dropzone-sub">Targets active Deck · Supports UTF-8 CSV or TSV</span>
+        <input type="file" id="csvFileInput" accept=".csv,.tsv,text/csv,text/tab-separated-values,text/plain" onchange="handleFileSelect(event)">
+      </div>
+
+      <div>
+        <div class="paste-area-label">
+          <span>Or paste vocabulary content directly:</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);">Supports comma (CSV) or tab (TSV) separated</span>
+        </div>
+        <textarea class="paste-textarea" id="pasteInput" placeholder="Word,Phonetic,Part of Speech,Meaning,Example,Example Translation,Related Words,Tags
+Example:
+contract,['kantrækt],n.,a written or spoken agreement,Please review the contract carefully.,Please check the agreement carefully.,sign a contract,Business"></textarea>
+      </div>
+
+      <div class="import-mode-group">
+        <span style="font-weight:600;">Import Mode:</span>
+        <label>
+          <input type="radio" name="importMode" value="append" checked>
+          <span>Append &amp; Merge (keep existing Cards)</span>
+        </label>
+        <label>
+          <input type="radio" name="importMode" value="replace">
+          <span>Replace All (clear and overwrite active Deck)</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-secondary" type="button" onclick="downloadTemplateCsv()">Download Template</button>
+        <button class="btn-secondary" type="button" onclick="exportVocabCSV()">Export Deck CSV</button>
+        <button class="btn-danger" type="button" onclick="clearAllVocab()">Clear Cards</button>
+      </div>
+      <button class="btn-primary" type="button" onclick="processImport()">Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- TTS Settings Modal Dialog -->
+<div class="modal-overlay" id="ttsModal" onclick="handleModalOverlayClick(event)">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3>TTS Voice Settings</h3>
+      <button class="modal-close-btn" type="button" onclick="closeTtsModal()">&times;</button>
+    </div>
+    <div class="modal-body">
       <!-- Google Cloud TTS API Key & Voice Model Settings -->
       <div class="tts-config-card">
         <div class="github-sync-header">
@@ -1747,85 +1841,9 @@
           </table>
         </details>
       </div>
-
-      <!-- Sheet Source Sync Section -->
-      <div class="github-sync-card" id="sheetSourceSection">
-        <div class="github-sync-header">
-          <span class="github-sync-title">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
-            Sheet Source (Active Deck)
-          </span>
-          <span style="font-size:0.75rem; color:var(--text-muted);" id="sheetSourceStatus">Ready</span>
-        </div>
-        <p style="font-size:0.78rem; color:var(--text-muted); line-height:1.4;">
-          Bind a <strong>Google Sheets URL</strong> (standard link + optional tab name, or direct <code>gid=</code> / <code>/d/e/</code> published link) or Raw CSV URL to the active Deck (zero API key required; set sharing to "Anyone with the link can view"):
-        </p>
-        <div class="tts-field">
-          <label class="tts-field-label" for="sheetSourceUrlInput">Spreadsheet or CSV URL</label>
-          <input type="text" class="github-url-input" id="sheetSourceUrlInput" value="" placeholder="https://docs.google.com/spreadsheets/d/.../edit#gid=0">
-        </div>
-        <div class="tts-field">
-          <label class="tts-field-label" for="sheetTabNameInput">Tab Name (Optional · Standard /spreadsheets/d/&lt;id&gt;/ links only)</label>
-          <div class="github-url-input-group">
-            <input type="text" class="github-url-input" id="sheetTabNameInput" value="" placeholder="e.g. TOEIC, JLPT N3 (leave blank to use gid= from URL)" style="font-family:inherit;">
-            <button class="github-fetch-btn" type="button" onclick="fetchCustomUrl()">Bind &amp; Sync</button>
-          </div>
-        </div>
-        <div class="sheet-error-msg" id="sheetSourceError" role="alert"></div>
-
-        <div class="sheet-tabs-toolbar">
-          <button class="btn-secondary" type="button" id="fetchAllTabsBtn" onclick="discoverSheetTabs()" disabled style="padding:7px 12px; white-space:nowrap;">Fetch All Tabs</button>
-          <span class="sheet-tabs-hint" id="sheetTabsApiHint">Requires Google Cloud API Key (above) with Sheets API enabled</span>
-        </div>
-
-        <div class="sheet-tabs-picker" id="sheetTabsPicker">
-          <div class="github-sync-header">
-            <span style="font-size:0.8rem; font-weight:600; color:var(--text-main);" id="sheetTabsSummary">Discovered Tabs</span>
-            <button class="deck-mini-btn" type="button" onclick="clearDiscoveredTabs()">Close</button>
-          </div>
-          <div class="sheet-tabs-list" id="sheetTabsList"></div>
-          <div style="display:flex; justify-content:flex-end; gap:8px;">
-            <button class="github-fetch-btn" type="button" id="addSelectedTabsBtn" onclick="addSelectedSheetTabs()">Add Selected Tabs as Decks</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="import-dropzone" onclick="triggerCsvFileInput()">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
-        <span class="dropzone-title">Upload Local CSV / TSV File</span>
-        <span class="dropzone-sub">Targets active Deck · Supports UTF-8 CSV or TSV</span>
-        <input type="file" id="csvFileInput" accept=".csv,.tsv,text/csv,text/tab-separated-values,text/plain" onchange="handleFileSelect(event)">
-      </div>
-
-      <div>
-        <div class="paste-area-label">
-          <span>Or paste vocabulary content directly:</span>
-          <span style="font-size:0.75rem; color:var(--text-muted);">Supports comma (CSV) or tab (TSV) separated</span>
-        </div>
-        <textarea class="paste-textarea" id="pasteInput" placeholder="Word,Phonetic,Part of Speech,Meaning,Example,Example Translation,Related Words,Tags
-Example:
-contract,['kantrækt],n.,a written or spoken agreement,Please review the contract carefully.,Please check the agreement carefully.,sign a contract,Business"></textarea>
-      </div>
-
-      <div class="import-mode-group">
-        <span style="font-weight:600;">Import Mode:</span>
-        <label>
-          <input type="radio" name="importMode" value="append" checked>
-          <span>Append &amp; Merge (keep existing Cards)</span>
-        </label>
-        <label>
-          <input type="radio" name="importMode" value="replace">
-          <span>Replace All (clear and overwrite active Deck)</span>
-        </label>
-      </div>
     </div>
-    <div class="modal-footer">
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn-secondary" type="button" onclick="downloadTemplateCsv()">Download Template</button>
-        <button class="btn-secondary" type="button" onclick="exportVocabCSV()">Export Deck CSV</button>
-        <button class="btn-danger" type="button" onclick="clearAllVocab()">Clear Cards</button>
-      </div>
-      <button class="btn-primary" type="button" onclick="processImport()">Import</button>
+    <div class="modal-footer" style="justify-content:flex-end;">
+      <button class="btn-primary" type="button" onclick="closeTtsModal()">Done</button>
     </div>
   </div>
 </div>
@@ -2958,7 +2976,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     if (hint) {
       hint.textContent = hasKey
         ? 'Uses your saved Google Cloud API Key (Sheets API v4) to list all tabs'
-        : 'Requires Google Cloud API Key (above) with Sheets API enabled';
+        : 'Requires Google Cloud API Key (set in TTS Settings) with Sheets API enabled';
     }
   }
 
@@ -3537,9 +3555,19 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     document.getElementById('importModal').classList.remove('active');
   }
 
+  function openTtsModal() {
+    document.getElementById('ttsModal').classList.add('active');
+  }
+
+  function closeTtsModal() {
+    document.getElementById('ttsModal').classList.remove('active');
+  }
+
   function handleModalOverlayClick(e) {
     if (e.target.id === 'importModal') {
       closeImportModal();
+    } else if (e.target.id === 'ttsModal') {
+      closeTtsModal();
     }
   }
 
@@ -3654,6 +3682,8 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     syncActiveSheetSource,
     openImportModal,
     closeImportModal,
+    openTtsModal,
+    closeTtsModal,
     handleModalOverlayClick,
     fetchCustomUrl,
     discoverSheetTabs,
