@@ -1453,10 +1453,9 @@
 
     .import-target-banner {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
       gap: 10px;
-      padding: 10px 14px;
+      padding: 12px 14px;
       background: var(--bg-color);
       border: 1px solid var(--border-color);
       border-radius: 6px;
@@ -1819,8 +1818,30 @@
       <!-- Tab 2: Sheet Source Sync & Local Import -->
       <div class="modal-tab-panel" id="importPanelImport" role="tabpanel">
       <div class="import-target-banner">
-        <span>Importing &amp; syncing into active Deck:</span>
-        <strong id="importTargetDeckBadge">Default · 0 Cards</strong>
+        <div class="tts-field">
+          <label class="tts-field-label" for="importTargetDeckSelect">Target Deck</label>
+          <select class="tts-select" id="importTargetDeckSelect" onchange="handleImportTargetChange()">
+            <option value="__new__">+ Create New Deck (Default)</option>
+          </select>
+        </div>
+        <div class="tts-field" id="importNewDeckRow">
+          <label class="tts-field-label" for="importNewDeckNameInput">New Deck Name &amp; Language (Optional)</label>
+          <div class="github-url-input-group">
+            <input type="text" class="github-url-input" id="importNewDeckNameInput" placeholder="Leave blank to auto-name from Tab Name or file" style="font-family:inherit;">
+            <select class="tts-select" id="importNewDeckLangSelect" style="width:auto; min-width:120px;">
+              <option value="auto">Auto</option>
+              <option value="en">English</option>
+              <option value="ja">Japanese</option>
+              <option value="cmn">Chinese</option>
+              <option value="ko">Korean</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="it">Italian</option>
+              <option value="pt">Portuguese</option>
+            </select>
+          </div>
+        </div>
       </div>
 
       <!-- Sheet Source Sync Section -->
@@ -2103,8 +2124,10 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     resolveCardLanguage,
     resolveDefaultShowFrontPhonetic,
     extractKanaReading,
+    parseDelimitedCards,
     parseSheetSource,
     isSheetTabBound,
+    fetchSheetCards,
     fetchSheetTabs,
   } from '../shared/workspace.js';
 
@@ -2339,6 +2362,71 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     syncShuffleButtonUI();
   }
 
+  const IMPORT_TARGET_NEW = '__new__';
+  let lastUploadedFileName = '';
+
+  function syncImportTargetUI(preferredTarget = null) {
+    const select = document.getElementById('importTargetDeckSelect');
+    if (!select) return;
+
+    const currentSelection = preferredTarget !== null ? preferredTarget : (select.value || IMPORT_TARGET_NEW);
+    select.innerHTML = '';
+
+    const newOpt = document.createElement('option');
+    newOpt.value = IMPORT_TARGET_NEW;
+    newOpt.textContent = '+ Create New Deck (Default)';
+    select.appendChild(newOpt);
+
+    const decks = workspace.decks;
+    decks.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d.id;
+      opt.textContent = `${d.name} (${d.cardCount} ${d.cardCount === 1 ? 'Card' : 'Cards'})`;
+      select.appendChild(opt);
+    });
+
+    const hasExistingTarget = decks.some(d => d.id === currentSelection);
+    select.value = hasExistingTarget ? currentSelection : IMPORT_TARGET_NEW;
+    handleImportTargetChange();
+  }
+
+  function handleImportTargetChange() {
+    const select = document.getElementById('importTargetDeckSelect');
+    const newDeckRow = document.getElementById('importNewDeckRow');
+    const urlInput = document.getElementById('sheetSourceUrlInput');
+    const tabNameInput = document.getElementById('sheetTabNameInput');
+    const fetchStatus = document.getElementById('sheetSourceStatus');
+
+    const targetValue = select ? select.value : IMPORT_TARGET_NEW;
+    const isCreatingNew = targetValue === IMPORT_TARGET_NEW;
+
+    if (newDeckRow) {
+      newDeckRow.style.display = isCreatingNew ? 'flex' : 'none';
+    }
+
+    const targetRec = isCreatingNew ? null : workspace.getDeckRecord(targetValue);
+    if (urlInput) {
+      urlInput.value = targetRec?.sheetSource?.url || '';
+    }
+    if (tabNameInput) {
+      tabNameInput.value = targetRec?.sheetSource?.tabName || '';
+    }
+    if (fetchStatus) {
+      if (isCreatingNew) {
+        fetchStatus.innerText = 'New Deck';
+      } else if (!targetRec?.sheetSource) {
+        fetchStatus.innerText = 'Not configured';
+      } else if (targetRec.sheetSource.tabName) {
+        fetchStatus.innerText = `Tab: ${targetRec.sheetSource.tabName}`;
+      } else if (targetRec.sheetSource.gid) {
+        fetchStatus.innerText = `gid=${targetRec.sheetSource.gid}`;
+      } else {
+        fetchStatus.innerText = 'Configured';
+      }
+    }
+    setSheetSourceError('');
+  }
+
   function syncDeckSettingsUI() {
     const rec = workspace.activeDeckRecord;
     if (!rec) return;
@@ -2347,10 +2435,6 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     const badge = document.getElementById('activeDeckModalBadge');
     if (badge) {
       badge.textContent = badgeText;
-    }
-    const importBadge = document.getElementById('importTargetDeckBadge');
-    if (importBadge) {
-      importBadge.textContent = badgeText;
     }
 
     const nameInput = document.getElementById('deckNameInput');
@@ -2366,30 +2450,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       showFrontCheckbox.checked = Boolean(rec.showFrontPhonetic);
     }
 
-    const urlInput = document.getElementById('sheetSourceUrlInput');
-    if (urlInput) {
-      urlInput.value = rec.sheetSource?.url || '';
-    }
-
-    const tabNameInput = document.getElementById('sheetTabNameInput');
-    if (tabNameInput) {
-      tabNameInput.value = rec.sheetSource?.tabName || '';
-    }
-
-    const fetchStatus = document.getElementById('sheetSourceStatus');
-    if (fetchStatus) {
-      if (!rec.sheetSource) {
-        fetchStatus.innerText = 'Not configured';
-      } else if (rec.sheetSource.tabName) {
-        fetchStatus.innerText = `Tab: ${rec.sheetSource.tabName}`;
-      } else if (rec.sheetSource.gid) {
-        fetchStatus.innerText = `gid=${rec.sheetSource.gid}`;
-      } else {
-        fetchStatus.innerText = 'Configured';
-      }
-    }
-
-    setSheetSourceError('');
+    syncImportTargetUI();
     updateFetchAllTabsUI();
     renderDeckManagerList();
   }
@@ -2769,6 +2830,9 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
 
     const newDeckLangSelect = document.getElementById('newDeckLangSelect');
     populateDeckLanguageSelect(newDeckLangSelect, newDeckLangSelect?.value || 'auto', 'Auto');
+
+    const importNewDeckLangSelect = document.getElementById('importNewDeckLangSelect');
+    populateDeckLanguageSelect(importNewDeckLangSelect, importNewDeckLangSelect?.value || 'auto', 'Auto');
   }
 
   function populateTtsVoices() {
@@ -3292,8 +3356,13 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     const statusLabel = document.getElementById('sheetSourceStatus');
     setSheetSourceError('');
 
-    if (rawUrlOverride !== null) {
-      let parsedSource;
+    const targetSelect = document.getElementById('importTargetDeckSelect');
+    const selectedTarget = targetSelect ? targetSelect.value : IMPORT_TARGET_NEW;
+    const isFromModal = rawUrlOverride !== null;
+    const isCreatingNew = isFromModal && selectedTarget === IMPORT_TARGET_NEW;
+
+    let parsedSource = null;
+    if (isFromModal) {
       try {
         parsedSource = parseSheetSource(rawUrlOverride, { tabName: tabNameOverride });
       } catch (validationErr) {
@@ -3301,7 +3370,6 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
         setSheetSourceError(validationErr.message || 'Invalid Sheet Source configuration.');
         return false;
       }
-      workspace.updateDeckSettings(workspace.activeDeckId, { sheetSource: parsedSource });
     }
 
     if (statusLabel) statusLabel.innerText = 'Syncing...';
@@ -3309,20 +3377,59 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     try {
       const modeRadio = document.querySelector('input[name="importMode"]:checked');
       const mode = modeRadio && modeRadio.value === 'replace' ? 'replace' : 'append';
+      let result;
+      let targetDeckName = '';
 
-      const result = await workspace.syncActiveDeck({
-        mode,
-        fetchText: fetchTextWithCacheBust,
-        fetchJsonp: fetchGvizJsonp,
-      });
+      if (isCreatingNew) {
+        const fetchedCards = await fetchSheetCards(parsedSource, {
+          fetchText: fetchTextWithCacheBust,
+          fetchJsonp: fetchGvizJsonp,
+        });
+        if (!fetchedCards.length) {
+          throw new Error('Could not parse any valid Cards from the Sheet Source.');
+        }
+
+        const customName = (document.getElementById('importNewDeckNameInput')?.value || '').trim();
+        const deckName = customName || parsedSource.tabName || 'Sheet Deck';
+        const language = document.getElementById('importNewDeckLangSelect')?.value || 'auto';
+        const created = workspace.createDeck({
+          name: deckName,
+          language,
+          showFrontPhonetic: resolveDefaultShowFrontPhonetic(language),
+          sheetSource: parsedSource,
+        });
+        workspace.switchDeck(created.id);
+        result = workspace.importCardsToActiveDeck(fetchedCards, 'replace');
+        targetDeckName = created.name;
+        const nameInput = document.getElementById('importNewDeckNameInput');
+        if (nameInput) nameInput.value = '';
+      } else {
+        if (isFromModal && selectedTarget && selectedTarget !== workspace.activeDeckId) {
+          workspace.switchDeck(selectedTarget);
+        }
+        if (parsedSource) {
+          workspace.updateDeckSettings(workspace.activeDeckId, { sheetSource: parsedSource });
+        }
+        result = await workspace.syncActiveDeck({
+          mode,
+          fetchText: fetchTextWithCacheBust,
+          fetchJsonp: fetchGvizJsonp,
+        });
+        targetDeckName = workspace.activeDeckRecord?.name || 'Deck';
+      }
 
       renderDeckSwitcher();
+      syncToolbarUI();
       syncDeckSettingsUI();
       renderCard();
       updateStats();
 
       if (statusLabel) statusLabel.innerText = `Synced ${result.importedCount} Cards`;
-      showToast(`Synced ${result.importedCount} Cards! Total in Deck: ${result.totalCount}`);
+      showToast(
+        isCreatingNew
+          ? `Created "${targetDeckName}" with ${result.importedCount} Cards!`
+          : `Synced ${result.importedCount} Cards into "${targetDeckName}"! Total: ${result.totalCount}`
+      );
       closeImportModal();
       return true;
     } catch (err) {
@@ -3342,7 +3449,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   function syncActiveSheetSource() {
     const rec = workspace.activeDeckRecord;
     if (!rec || !rec.sheetSource) {
-      openImportModal();
+      openImportModal('import', workspace.activeDeckId);
       showToast('Configure a Sheet Source URL for this Deck first.');
       return;
     }
@@ -3820,8 +3927,9 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     if (submitBtn) submitBtn.style.display = activeTab === 'import' ? 'inline-block' : 'none';
   }
 
-  function openImportModal(defaultTab) {
+  function openImportModal(defaultTab, targetDeck = IMPORT_TARGET_NEW) {
     syncDeckSettingsUI();
+    syncImportTargetUI(targetDeck);
     const targetTab = defaultTab || (workspace.activeDeck.totalCount === 0 ? 'import' : 'decks');
     switchImportModalTab(targetTab);
     document.getElementById('importModal').classList.add('active');
@@ -3865,6 +3973,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   function handleFileSelect(event) {
     const file = event.target.files[0];
     if (!file) return;
+    lastUploadedFileName = file.name.replace(/\.(csv|tsv|txt)$/i, '').trim();
     const reader = new FileReader();
     reader.onload = function(e) {
       const text = e.target.result;
@@ -3881,18 +3990,56 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       return;
     }
 
+    const parsedCards = parseDelimitedCards(rawText);
+    if (parsedCards.length === 0) {
+      alert('Could not parse any valid Cards. Please check the format: "Word,Phonetic,Part of Speech,Meaning".');
+      return;
+    }
+
     const modeRadio = document.querySelector('input[name="importMode"]:checked');
     const mode = modeRadio && modeRadio.value === 'replace' ? 'replace' : 'append';
+    const targetSelect = document.getElementById('importTargetDeckSelect');
+    const selectedTarget = targetSelect ? targetSelect.value : IMPORT_TARGET_NEW;
 
     try {
-      const result = workspace.importCardsToActiveDeck(rawText, mode);
+      let result;
+      let deckName = '';
+      const isCreatingNew = selectedTarget === IMPORT_TARGET_NEW;
+
+      if (isCreatingNew) {
+        const customName = (document.getElementById('importNewDeckNameInput')?.value || '').trim();
+        deckName = customName || lastUploadedFileName || 'Imported Deck';
+        const language = document.getElementById('importNewDeckLangSelect')?.value || 'auto';
+        const created = workspace.createDeck({
+          name: deckName,
+          language,
+          showFrontPhonetic: resolveDefaultShowFrontPhonetic(language),
+        });
+        workspace.switchDeck(created.id);
+        result = workspace.importCardsToActiveDeck(parsedCards, 'replace');
+        const nameInput = document.getElementById('importNewDeckNameInput');
+        if (nameInput) nameInput.value = '';
+      } else {
+        if (selectedTarget !== workspace.activeDeckId) {
+          workspace.switchDeck(selectedTarget);
+        }
+        result = workspace.importCardsToActiveDeck(parsedCards, mode);
+        deckName = workspace.activeDeckRecord?.name || 'Deck';
+      }
+
+      lastUploadedFileName = '';
       renderDeckSwitcher();
+      syncToolbarUI();
       syncDeckSettingsUI();
       renderCard();
       updateStats();
       closeImportModal();
       document.getElementById('pasteInput').value = '';
-      showToast(`Imported ${result.importedCount} Cards! Total in Deck: ${result.totalCount}`);
+      showToast(
+        isCreatingNew
+          ? `Created "${deckName}" with ${result.importedCount} Cards!`
+          : `Imported ${result.importedCount} Cards into "${deckName}"! Total: ${result.totalCount}`
+      );
     } catch (err) {
       alert(err.message || 'Could not parse any valid Cards. Please check the format: "Word,Phonetic,Part of Speech,Meaning".');
     }
@@ -3969,6 +4116,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     openImportModal,
     closeImportModal,
     switchImportModalTab,
+    handleImportTargetChange,
     openTtsModal,
     closeTtsModal,
     openGuideModal,
