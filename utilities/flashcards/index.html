@@ -1329,6 +1329,68 @@
       background: var(--accent-hover);
     }
 
+    /* User Guide Modal Sections */
+    .guide-section {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .guide-section-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guide-section p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .guide-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .guide-list strong {
+      color: var(--text-main);
+    }
+
+    .guide-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 8px 10px;
+      color: var(--text-main);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .guide-template-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
     /* Toast Notification */
     .toast {
       position: fixed;
@@ -1446,6 +1508,10 @@
       <button class="tool-btn" id="ttsSettingBtn" type="button" onclick="openTtsModal()" title="Configure Google Cloud TTS voice and speech speed">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
         <span>TTS Settings</span>
+      </button>
+      <button class="tool-btn" id="userGuideBtn" type="button" onclick="openGuideModal()" title="Open User Guide and download CSV template">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        <span>User Guide</span>
       </button>
       <button class="tool-btn" type="button" onclick="resetProgress()" title="Reset mastered and review progress">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></svg>
@@ -1725,7 +1791,6 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     </div>
     <div class="modal-footer">
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn-secondary" type="button" onclick="downloadTemplateCsv()">Download Template</button>
         <button class="btn-secondary" type="button" onclick="exportVocabCSV()">Export Deck CSV</button>
         <button class="btn-danger" type="button" onclick="clearAllVocab()">Clear Cards</button>
       </div>
@@ -1844,6 +1909,78 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     </div>
     <div class="modal-footer" style="justify-content:flex-end;">
       <button class="btn-primary" type="button" onclick="closeTtsModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- User Guide Modal Dialog -->
+<div class="modal-overlay" id="guideModal" onclick="handleModalOverlayClick(event)">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3>User Guide</h3>
+      <button class="modal-close-btn" type="button" onclick="closeGuideModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="guide-section">
+        <div class="guide-section-title">1. Multi-Deck Workspace</div>
+        <ul class="guide-list">
+          <li>Use the <strong>Deck switcher</strong> in the header to move between independent Decks (each shows its name and Card count).</li>
+          <li>Every Deck keeps its own Cards, Mastered/Review progress, filter, shuffle, reverse mode, and cursor position completely isolated.</li>
+          <li>Open <strong>Import / Decks</strong> to create, rename, or delete Decks, override a Deck's TTS language, or toggle whether phonetic/pronunciation hints appear on the front of Cards.</li>
+        </ul>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-section-title">2. Card Format (8-Column CSV / TSV) &amp; Example Template</div>
+        <p>All vocabulary Decks use the same 8-column layout (header row is automatically skipped). Works seamlessly for English, Japanese, or any other language:</p>
+        <div class="guide-code">Word,Phonetic,Part of Speech,Meaning,Example,Example Translation,Related Words,Tags</div>
+        <div class="guide-template-row">
+          <span style="font-size:0.78rem; color:var(--text-muted);">Need a ready-to-edit sample with English &amp; Japanese rows?</span>
+          <button class="btn-secondary" type="button" onclick="downloadTemplateCsv()">⬇ Download Example CSV</button>
+        </div>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-section-title">3. Google Sheets Sync (Sheet Source)</div>
+        <ul class="guide-list">
+          <li><strong>Zero API key (Recommended):</strong> Set your Google Sheet sharing to <em>"Anyone with the link can view"</em>, open <strong>Import / Decks</strong>, paste the standard spreadsheet URL, and enter a <strong>Tab Name</strong> (e.g. <code>TOEIC</code> or <code>JLPT N3</code>), or paste a direct tab URL containing <code>gid=</code>.</li>
+          <li><strong>Published <code>/d/e/</code> links:</strong> Use the direct tab URL with <code>gid=</code> (leave Tab Name blank).</li>
+          <li><strong>Optional "Fetch All Tabs" (Sheets API v4):</strong> If you save a Google Cloud API Key in <strong>TTS Settings</strong> (with Google Sheets API enabled), click <strong>Fetch All Tabs</strong> in <strong>Import / Decks</strong> to select multiple tabs and add them as independent Decks at once.</li>
+          <li><strong>Toolbar Sync:</strong> Clicking <strong>Sync</strong> in the main toolbar refreshes only the currently active Deck from its bound Sheet Source.</li>
+        </ul>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-section-title">4. Local Import &amp; Export</div>
+        <ul class="guide-list">
+          <li>Upload a UTF-8 <code>.csv</code> / <code>.tsv</code> file or paste rows directly in <strong>Import / Decks</strong>.</li>
+          <li><strong>Append &amp; Merge:</strong> Adds new Cards and updates matching Words in-place while keeping your existing progress.</li>
+          <li><strong>Replace All:</strong> Clears the active Deck and replaces it with the newly imported Cards.</li>
+          <li>Use <strong>Export Deck CSV</strong> to back up the active Deck anytime.</li>
+        </ul>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-section-title">5. TTS Voice &amp; Pronunciation</div>
+        <ul class="guide-list">
+          <li>Pronunciation automatically detects Japanese vs. English per Card (or follows your per-Deck language override). For Japanese Cards, word audio reads the kana in the <strong>Phonetic</strong> column to avoid kanji mispronunciation.</li>
+          <li>Open <strong>TTS Settings</strong> to optionally add a Google Cloud API Key, sync cloud voice models, preview voices, and adjust speech speed (<code>0.5x – 2.0x</code>).</li>
+          <li>Without an API key, playback gracefully falls back to free Google Translate TTS and your browser's built-in SpeechSynthesis.</li>
+        </ul>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-section-title">6. Study Controls</div>
+        <ul class="guide-list">
+          <li>Filter by <strong>All</strong>, <strong>Unlearned</strong>, <strong>Review</strong>, or <strong>Mastered</strong> tabs above the Card.</li>
+          <li>Use <strong>Word ➔ Def</strong> to flip into reverse Definition ➔ Word drills, and <strong>Shuffle</strong> to randomize order.</li>
+          <li>Tap the <strong>★</strong> star to flag a Card for review, or rate <strong>Again (Review)</strong> / <strong>Good (Mastered)</strong> on the back face.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" type="button" onclick="downloadTemplateCsv()">⬇ Download Example CSV</button>
+      <button class="btn-primary" type="button" onclick="closeGuideModal()">Close</button>
     </div>
   </div>
 </div>
@@ -3563,11 +3700,21 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     document.getElementById('ttsModal').classList.remove('active');
   }
 
+  function openGuideModal() {
+    document.getElementById('guideModal').classList.add('active');
+  }
+
+  function closeGuideModal() {
+    document.getElementById('guideModal').classList.remove('active');
+  }
+
   function handleModalOverlayClick(e) {
     if (e.target.id === 'importModal') {
       closeImportModal();
     } else if (e.target.id === 'ttsModal') {
       closeTtsModal();
+    } else if (e.target.id === 'guideModal') {
+      closeGuideModal();
     }
   }
 
@@ -3684,6 +3831,8 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     closeImportModal,
     openTtsModal,
     closeTtsModal,
+    openGuideModal,
+    closeGuideModal,
     handleModalOverlayClick,
     fetchCustomUrl,
     discoverSheetTabs,
