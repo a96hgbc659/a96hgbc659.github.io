@@ -129,7 +129,34 @@
       font-weight: 600;
       letter-spacing: -0.02em;
       color: var(--text-main);
-      margin-bottom: 4px;
+      margin-bottom: 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .deck-switcher {
+      background-color: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      max-width: 240px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .deck-switcher:focus {
+      outline: none;
+      border-color: var(--accent);
     }
 
     .back-link {
@@ -923,6 +950,115 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .deck-config-card {
+      background: var(--chip-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .deck-toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .deck-toggle-row input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .deck-manager-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .deck-manager-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--card-bg);
+      font-size: 0.82rem;
+    }
+
+    .deck-manager-item.is-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .deck-manager-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .deck-manager-name {
+      font-weight: 600;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .deck-meta-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--tag-bg);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .deck-manager-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .deck-mini-btn {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .deck-mini-btn:hover {
+      background: var(--btn-hover);
+      color: var(--text-main);
+    }
+
+    .deck-mini-btn.danger {
+      border-color: rgba(220, 53, 69, 0.3);
+      color: #dc3545;
+    }
+
+    .deck-mini-btn.danger:hover {
+      background: rgba(220, 53, 69, 0.1);
+    }
+
     .github-sync-header {
       display: flex;
       align-items: center;
@@ -976,6 +1112,95 @@
 
     .github-fetch-btn:hover {
       background: var(--accent-hover);
+    }
+
+    .github-fetch-btn:disabled,
+    .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .sheet-error-msg {
+      display: none;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: #dc3545;
+      background: rgba(220, 53, 69, 0.08);
+      border: 1px solid rgba(220, 53, 69, 0.3);
+      border-radius: 4px;
+      padding: 8px 10px;
+    }
+
+    .sheet-error-msg.is-visible {
+      display: block;
+    }
+
+    .sheet-tabs-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border-color);
+    }
+
+    .sheet-tabs-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .sheet-tabs-picker {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 10px 12px;
+    }
+
+    .sheet-tabs-picker.is-visible {
+      display: flex;
+    }
+
+    .sheet-tabs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .sheet-tab-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      background: var(--chip-bg);
+      font-size: 0.8rem;
+      color: var(--text-main);
+    }
+
+    .sheet-tab-item label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sheet-tab-item.is-existing {
+      opacity: 0.65;
+    }
+
+    .sheet-tab-item.is-existing label {
+      cursor: default;
     }
 
     .import-dropzone {
@@ -1168,7 +1393,10 @@
   <header>
     <div class="title-group">
       <a href="../../index.html" class="back-link">← Back</a>
-      <h1>Flashcards</h1>
+      <div class="title-row">
+        <h1>Flashcards</h1>
+        <select class="deck-switcher" id="deckSwitcher" aria-label="Select active Deck" onchange="switchActiveDeck(this.value)"></select>
+      </div>
     </div>
     <div class="header-actions">
       <button class="theme-toggle" id="themeToggleBtn" type="button" aria-label="Toggle color theme">
@@ -1207,7 +1435,7 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
         <span>Shuffle</span>
       </button>
-      <button class="tool-btn" type="button" onclick="syncFromGitHub()" title="Resync from source">
+      <button class="tool-btn" type="button" onclick="syncActiveSheetSource()" title="Resync from Sheet Source">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
         <span>Sync</span>
       </button>
@@ -1237,10 +1465,10 @@
             <h2 class="word-text" id="frontWord">Loading...</h2>
             <div class="phonetic-row" id="frontPhoneticRow">
               <span class="phonetic-text" id="frontPhonetic"></span>
-              <button class="audio-btn" type="button" title="Play word pronunciation" onclick="speakCurrentWord(event)">
+              <button class="audio-btn" id="frontSpeakBtn" type="button" title="Play word pronunciation" onclick="speakCurrentWord(event)">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
               </button>
-              <button class="audio-btn" type="button" title="Copy word" onclick="copyCurrentWord(event)">
+              <button class="audio-btn" id="frontCopyBtn" type="button" title="Copy word" onclick="copyCurrentWord(event)">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
               </button>
             </div>
@@ -1255,15 +1483,15 @@
           <div class="empty-icon" id="emptyIcon">
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
           </div>
-          <div class="empty-title" id="emptyTitle">No vocabulary loaded yet</div>
-          <p class="empty-desc" id="emptyDesc">Load vocabulary from the default <code>vocabulary.csv</code> or paste a public <strong>Google Sheets URL</strong>.</p>
+          <div class="empty-title" id="emptyTitle">No Cards in this Deck yet</div>
+          <p class="empty-desc" id="emptyDesc">Import a CSV/TSV file, paste vocabulary directly, or bind a public <strong>Google Sheets</strong> Sheet Source in Settings.</p>
           <div class="empty-btn-group" id="emptyBtnGroup">
-            <button class="empty-cta-btn" type="button" onclick="syncFromGitHub()">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-              <span>Load from GitHub / Sheets</span>
+            <button class="empty-cta-btn" type="button" onclick="openImportModal()">
+              <span>Import / Settings</span>
             </button>
-            <button class="empty-secondary-btn" type="button" onclick="openImportModal()">
-              <span>Upload File / Custom URL</span>
+            <button class="empty-secondary-btn" type="button" onclick="syncActiveSheetSource()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+              <span>Sync Sheet Source</span>
             </button>
           </div>
         </div>
@@ -1347,11 +1575,80 @@
 <div class="modal-overlay" id="importModal" onclick="handleModalOverlayClick(event)">
   <div class="modal-dialog">
     <div class="modal-header">
-      <h3>Vocabulary &amp; Voice Settings</h3>
+      <h3>Deck, Voice &amp; Import Settings</h3>
       <button class="modal-close-btn" type="button" onclick="closeImportModal()">&times;</button>
     </div>
     <div class="modal-body">
-      <!-- Google Cloud TTS API Key 與聲音模型設定區塊 -->
+      <!-- Deck Management & Active Deck Settings -->
+      <div class="deck-config-card" id="deckSettingsSection">
+        <div class="github-sync-header">
+          <span class="github-sync-title" style="color:var(--text-main);">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+            Deck Management &amp; Active Deck
+          </span>
+          <span class="deck-meta-badge" id="activeDeckModalBadge">Default · 0 Cards</span>
+        </div>
+
+        <div class="tts-field">
+          <label class="tts-field-label" for="deckNameInput">Active Deck Name</label>
+          <div class="github-url-input-group">
+            <input type="text" class="github-url-input" id="deckNameInput" placeholder="Deck name" style="font-family:inherit;">
+            <button class="github-fetch-btn" type="button" onclick="renameActiveDeck()">Rename</button>
+            <button class="btn-danger" type="button" onclick="deleteActiveDeck()" style="padding:7px 10px;">Delete Deck</button>
+          </div>
+        </div>
+
+        <div class="tts-field">
+          <label class="tts-field-label" for="deckLangSelect">Active Deck TTS Language Override</label>
+          <select class="tts-select" id="deckLangSelect" onchange="changeDeckLanguage()">
+            <option value="auto">Auto-detect per Card (Recommended)</option>
+            <option value="en">English (en)</option>
+            <option value="ja">Japanese (ja)</option>
+            <option value="cmn">Chinese - Mandarin (cmn)</option>
+            <option value="ko">Korean (ko)</option>
+            <option value="es">Spanish (es)</option>
+            <option value="fr">French (fr)</option>
+            <option value="de">German (de)</option>
+            <option value="it">Italian (it)</option>
+            <option value="pt">Portuguese (pt)</option>
+          </select>
+        </div>
+
+        <label class="deck-toggle-row">
+          <input type="checkbox" id="deckShowFrontPhonetic" onchange="toggleDeckShowFrontPhonetic()">
+          <span>Show phonetic &amp; pronunciation button on Card front</span>
+        </label>
+
+        <div class="tts-field">
+          <label class="tts-field-label" for="newDeckNameInput">Create New Deck</label>
+          <div class="github-url-input-group">
+            <input type="text" class="github-url-input" id="newDeckNameInput" placeholder="e.g. JLPT N3, TOEIC, Travel" style="font-family:inherit;">
+            <select class="tts-select" id="newDeckLangSelect" style="width:auto; min-width:120px;">
+              <option value="auto">Auto</option>
+              <option value="en">English</option>
+              <option value="ja">Japanese</option>
+              <option value="cmn">Chinese</option>
+              <option value="ko">Korean</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="it">Italian</option>
+              <option value="pt">Portuguese</option>
+            </select>
+            <button class="btn-secondary" type="button" onclick="createNewDeck()" style="padding:7px 12px; white-space:nowrap;">+ Create</button>
+          </div>
+        </div>
+
+        <div class="tts-field">
+          <div class="tts-field-label">
+            <span>All Decks</span>
+            <span id="deckCountSummary" style="font-weight:500;">1 Deck</span>
+          </div>
+          <div class="deck-manager-list" id="deckManagerList"></div>
+        </div>
+      </div>
+
+      <!-- Google Cloud TTS API Key & Voice Model Settings -->
       <div class="tts-config-card">
         <div class="github-sync-header">
           <span class="github-sync-title" style="color:var(--text-main);">
@@ -1370,7 +1667,7 @@
         </div>
 
         <div class="tts-field">
-          <label class="tts-field-label" for="ttsLangSelect">Language</label>
+          <label class="tts-field-label" for="ttsLangSelect">Voice Catalog Language</label>
           <select class="tts-select" id="ttsLangSelect" onchange="changeTtsLanguage()"></select>
         </div>
 
@@ -1451,35 +1748,59 @@
         </details>
       </div>
 
-      <!-- 資料來源同步區塊 -->
-      <div class="github-sync-card">
+      <!-- Sheet Source Sync Section -->
+      <div class="github-sync-card" id="sheetSourceSection">
         <div class="github-sync-header">
           <span class="github-sync-title">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
-            Load from GitHub or Google Sheets
+            Sheet Source (Active Deck)
           </span>
-          <span style="font-size:0.75rem; color:var(--text-muted);" id="githubFetchStatus">Ready</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);" id="sheetSourceStatus">Ready</span>
         </div>
         <p style="font-size:0.78rem; color:var(--text-muted); line-height:1.4;">
-          Enter a GitHub Raw CSV URL or paste a <strong>public Google Sheets URL</strong> (make sure sharing is set to "Anyone with the link can view"):
+          Bind a <strong>Google Sheets URL</strong> (standard link + optional tab name, or direct <code>gid=</code> / <code>/d/e/</code> published link) or Raw CSV URL to the active Deck (zero API key required; set sharing to "Anyone with the link can view"):
         </p>
-        <div class="github-url-input-group">
-          <input type="text" class="github-url-input" id="githubUrlInput" value="./vocabulary.csv" placeholder="e.g. Public Google Sheets URL or Raw CSV URL">
-          <button class="github-fetch-btn" type="button" onclick="fetchCustomUrl()">Load</button>
+        <div class="tts-field">
+          <label class="tts-field-label" for="sheetSourceUrlInput">Spreadsheet or CSV URL</label>
+          <input type="text" class="github-url-input" id="sheetSourceUrlInput" value="" placeholder="https://docs.google.com/spreadsheets/d/.../edit#gid=0">
+        </div>
+        <div class="tts-field">
+          <label class="tts-field-label" for="sheetTabNameInput">Tab Name (Optional · Standard /spreadsheets/d/&lt;id&gt;/ links only)</label>
+          <div class="github-url-input-group">
+            <input type="text" class="github-url-input" id="sheetTabNameInput" value="" placeholder="e.g. TOEIC, JLPT N3 (leave blank to use gid= from URL)" style="font-family:inherit;">
+            <button class="github-fetch-btn" type="button" onclick="fetchCustomUrl()">Bind &amp; Sync</button>
+          </div>
+        </div>
+        <div class="sheet-error-msg" id="sheetSourceError" role="alert"></div>
+
+        <div class="sheet-tabs-toolbar">
+          <button class="btn-secondary" type="button" id="fetchAllTabsBtn" onclick="discoverSheetTabs()" disabled style="padding:7px 12px; white-space:nowrap;">Fetch All Tabs</button>
+          <span class="sheet-tabs-hint" id="sheetTabsApiHint">Requires Google Cloud API Key (above) with Sheets API enabled</span>
+        </div>
+
+        <div class="sheet-tabs-picker" id="sheetTabsPicker">
+          <div class="github-sync-header">
+            <span style="font-size:0.8rem; font-weight:600; color:var(--text-main);" id="sheetTabsSummary">Discovered Tabs</span>
+            <button class="deck-mini-btn" type="button" onclick="clearDiscoveredTabs()">Close</button>
+          </div>
+          <div class="sheet-tabs-list" id="sheetTabsList"></div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button class="github-fetch-btn" type="button" id="addSelectedTabsBtn" onclick="addSelectedSheetTabs()">Add Selected Tabs as Decks</button>
+          </div>
         </div>
       </div>
 
-      <div class="import-dropzone" onclick="document.getElementById('csvFileInput').click()">
+      <div class="import-dropzone" onclick="triggerCsvFileInput()">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
-        <span class="dropzone-title">Upload Local CSV File</span>
-        <span class="dropzone-sub">Supports standard UTF-8 encoded CSV</span>
-        <input type="file" id="csvFileInput" accept=".csv,text/csv,text/plain" onchange="handleFileSelect(event)">
+        <span class="dropzone-title">Upload Local CSV / TSV File</span>
+        <span class="dropzone-sub">Targets active Deck · Supports UTF-8 CSV or TSV</span>
+        <input type="file" id="csvFileInput" accept=".csv,.tsv,text/csv,text/tab-separated-values,text/plain" onchange="handleFileSelect(event)">
       </div>
 
       <div>
         <div class="paste-area-label">
           <span>Or paste vocabulary content directly:</span>
-          <span style="font-size:0.75rem; color:var(--text-muted);">Supports comma (CSV) or tab separated</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);">Supports comma (CSV) or tab (TSV) separated</span>
         </div>
         <textarea class="paste-textarea" id="pasteInput" placeholder="Word,Phonetic,Part of Speech,Meaning,Example,Example Translation,Related Words,Tags
 Example:
@@ -1490,19 +1811,19 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
         <span style="font-weight:600;">Import Mode:</span>
         <label>
           <input type="radio" name="importMode" value="append" checked>
-          <span>Append &amp; Merge (keep existing words)</span>
+          <span>Append &amp; Merge (keep existing Cards)</span>
         </label>
         <label>
           <input type="radio" name="importMode" value="replace">
-          <span>Replace All (clear and overwrite deck)</span>
+          <span>Replace All (clear and overwrite active Deck)</span>
         </label>
       </div>
     </div>
     <div class="modal-footer">
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn-secondary" type="button" onclick="downloadTemplateCsv()">Download Template</button>
-        <button class="btn-secondary" type="button" onclick="exportVocabCSV()">Export Backup</button>
-        <button class="btn-danger" type="button" onclick="clearAllVocab()">Clear Deck</button>
+        <button class="btn-secondary" type="button" onclick="exportVocabCSV()">Export Deck CSV</button>
+        <button class="btn-danger" type="button" onclick="clearAllVocab()">Clear Cards</button>
       </div>
       <button class="btn-primary" type="button" onclick="processImport()">Import</button>
     </div>
@@ -1513,16 +1834,22 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
 <div class="toast" id="toastMsg"></div>
 
 <script type="module">
-  import { createDeck } from '../shared/deck.js';
+  import {
+    createWorkspace,
+    resolveCardLanguage,
+    resolveDefaultShowFrontPhonetic,
+    extractKanaReading,
+    parseSheetSource,
+    isSheetTabBound,
+    fetchSheetTabs,
+  } from '../shared/workspace.js';
 
-  // Storage Keys (與全站共用 'theme' 及 'google_tts_api_key')
-  const STORAGE_KEY_VOCAB = 'toeic_pure_vocab_list';
-  const STORAGE_KEY_MASTERED = 'toeic_cards_mastered';
-  const STORAGE_KEY_REVIEW = 'toeic_cards_review';
-  const STORAGE_KEY_THEME = 'theme'; 
-  const STORAGE_KEY_GITHUB_URL = 'toeic_github_url';
+  // Shared site-wide & TTS storage keys (Deck data & legacy migration are managed by workspace.js)
+  const STORAGE_KEY_THEME = 'theme';
   const STORAGE_KEY_TTS_API_KEY = 'google_tts_api_key';
   const STORAGE_KEY_TTS_VOICE = 'google_tts_voice_en';
+  const STORAGE_KEY_TTS_VOICE_JP = 'google_tts_voice_jp';
+  const STORAGE_KEY_TTS_VOICES_BY_LANG = 'google_tts_voices_by_lang';
   const STORAGE_KEY_TTS_LANG = 'google_tts_lang';
   const STORAGE_KEY_TTS_RATE = 'google_tts_rate';
 
@@ -1637,20 +1964,40 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     pt: 'Olá, esta é uma prévia da voz selecionada.'
   };
 
-  function getWordKey(word) {
-    return String(word || '').trim().toLowerCase();
+  // Workspace State (hydrates saved Decks or automatically migrates legacy English/Japanese data)
+  const workspace = createWorkspace({ storage: localStorage });
+
+  function loadSavedVoicesByLang() {
+    const map = {};
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_TTS_VOICES_BY_LANG) || '{}');
+      if (raw && typeof raw === 'object') {
+        Object.assign(map, raw);
+      }
+    } catch (_) {}
+    if (!map.en) {
+      map.en = localStorage.getItem(STORAGE_KEY_TTS_VOICE) || 'en-US-Wavenet-F';
+    }
+    if (!map.ja) {
+      map.ja = localStorage.getItem(STORAGE_KEY_TTS_VOICE_JP) || 'ja-JP-Neural2-B';
+    }
+    return map;
   }
 
-  // State
-  const deck = createDeck({
-    cards: JSON.parse(localStorage.getItem(STORAGE_KEY_VOCAB) || '[]'),
-    mastered: JSON.parse(localStorage.getItem(STORAGE_KEY_MASTERED) || '[]').map(getWordKey),
-    review: JSON.parse(localStorage.getItem(STORAGE_KEY_REVIEW) || '[]').map(getWordKey),
-    getCardKey: (card) => getWordKey(card.word),
-  });
+  function saveVoicesByLang() {
+    localStorage.setItem(STORAGE_KEY_TTS_VOICES_BY_LANG, JSON.stringify(ttsVoicesByLang));
+    if (ttsVoicesByLang.en) {
+      localStorage.setItem(STORAGE_KEY_TTS_VOICE, ttsVoicesByLang.en);
+    }
+    if (ttsVoicesByLang.ja) {
+      localStorage.setItem(STORAGE_KEY_TTS_VOICE_JP, ttsVoicesByLang.ja);
+    }
+  }
+
   let ttsApiKey = (localStorage.getItem(STORAGE_KEY_TTS_API_KEY) || '').trim();
   let ttsLang = localStorage.getItem(STORAGE_KEY_TTS_LANG) || 'en';
-  let ttsVoiceName = localStorage.getItem(STORAGE_KEY_TTS_VOICE) || 'en-US-Wavenet-F';
+  const ttsVoicesByLang = loadSavedVoicesByLang();
+  let ttsVoiceName = ttsVoicesByLang[ttsLang] || localStorage.getItem(STORAGE_KEY_TTS_VOICE) || 'en-US-Wavenet-F';
   let ttsSpeakingRate = parseFloat(localStorage.getItem(STORAGE_KEY_TTS_RATE) || '1.0');
   if (Number.isNaN(ttsSpeakingRate) || ttsSpeakingRate < 0.5 || ttsSpeakingRate > 2.0) {
     ttsSpeakingRate = 1.0;
@@ -1673,18 +2020,13 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     }, 2200);
   }
 
-  async function initApp() {
+  function initApp() {
     const btn = document.getElementById('themeToggleBtn');
     const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
     btn.textContent = currentTheme === 'dark' ? 'LIGHT' : 'DARK';
     btn.addEventListener('click', toggleTheme);
 
-    const savedUrl = localStorage.getItem(STORAGE_KEY_GITHUB_URL);
-    if (savedUrl) {
-      document.getElementById('githubUrlInput').value = savedUrl;
-    }
-
-    // Initialize Google Cloud TTS API Key, language, accent, speed, and cost-sorted voice selectors
+    // Initialize Google Cloud TTS API Key, language, speed, and cost-sorted voice selectors
     if (ttsApiKey) {
       document.getElementById('ttsApiKeyInput').value = ttsApiKey;
     }
@@ -1695,12 +2037,243 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       fetchGoogleCloudVoices(false);
     }
 
-    if (deck.totalCount === 0) {
-      await fetchVocabularyFile(document.getElementById('githubUrlInput').value || './vocabulary.csv', false);
-    } else {
-      renderCard();
-      updateStats();
+    renderDeckSwitcher();
+    syncToolbarUI();
+    syncDeckSettingsUI();
+    renderCard();
+    updateStats();
+  }
+
+  /* ---------------- Multi-Deck Switcher & Deck Management ---------------- */
+  function renderDeckSwitcher() {
+    const switcher = document.getElementById('deckSwitcher');
+    if (!switcher) return;
+    const decks = workspace.decks;
+    const activeId = workspace.activeDeckId;
+    switcher.innerHTML = '';
+    decks.forEach((rec) => {
+      const opt = document.createElement('option');
+      opt.value = rec.id;
+      opt.textContent = `${rec.name} (${rec.cardCount})`;
+      if (rec.id === activeId) {
+        opt.selected = true;
+      }
+      switcher.appendChild(opt);
+    });
+  }
+
+  function syncToolbarUI() {
+    const deck = workspace.activeDeck;
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.filter === deck.filter);
+    });
+    const revBtn = document.getElementById('reverseBtn');
+    if (revBtn) {
+      revBtn.classList.toggle('active', deck.isReversed);
+      revBtn.querySelector('span').innerText = deck.isReversed ? 'Def ➔ Word' : 'Word ➔ Def';
     }
+    syncShuffleButtonUI();
+  }
+
+  function syncDeckSettingsUI() {
+    const rec = workspace.activeDeckRecord;
+    if (!rec) return;
+
+    const badge = document.getElementById('activeDeckModalBadge');
+    if (badge) {
+      badge.textContent = `${rec.name} · ${rec.cardCount} ${rec.cardCount === 1 ? 'Card' : 'Cards'}`;
+    }
+
+    const nameInput = document.getElementById('deckNameInput');
+    if (nameInput) nameInput.value = rec.name;
+
+    const langSelect = document.getElementById('deckLangSelect');
+    if (langSelect) {
+      populateDeckLanguageSelect(langSelect, rec.language, 'Auto-detect per Card (Recommended)');
+    }
+
+    const showFrontCheckbox = document.getElementById('deckShowFrontPhonetic');
+    if (showFrontCheckbox) {
+      showFrontCheckbox.checked = Boolean(rec.showFrontPhonetic);
+    }
+
+    const urlInput = document.getElementById('sheetSourceUrlInput');
+    if (urlInput) {
+      urlInput.value = rec.sheetSource?.url || '';
+    }
+
+    const tabNameInput = document.getElementById('sheetTabNameInput');
+    if (tabNameInput) {
+      tabNameInput.value = rec.sheetSource?.tabName || '';
+    }
+
+    const fetchStatus = document.getElementById('sheetSourceStatus');
+    if (fetchStatus) {
+      if (!rec.sheetSource) {
+        fetchStatus.innerText = 'Not configured';
+      } else if (rec.sheetSource.tabName) {
+        fetchStatus.innerText = `Tab: ${rec.sheetSource.tabName}`;
+      } else if (rec.sheetSource.gid) {
+        fetchStatus.innerText = `gid=${rec.sheetSource.gid}`;
+      } else {
+        fetchStatus.innerText = 'Configured';
+      }
+    }
+
+    setSheetSourceError('');
+    updateFetchAllTabsUI();
+    renderDeckManagerList();
+  }
+
+  function renderDeckManagerList() {
+    const listEl = document.getElementById('deckManagerList');
+    const summaryEl = document.getElementById('deckCountSummary');
+    if (!listEl) return;
+
+    const decks = workspace.decks;
+    const activeId = workspace.activeDeckId;
+    if (summaryEl) {
+      summaryEl.textContent = `${decks.length} ${decks.length === 1 ? 'Deck' : 'Decks'}`;
+    }
+
+    listEl.innerHTML = '';
+    decks.forEach((rec) => {
+      const row = document.createElement('div');
+      row.className = `deck-manager-item${rec.id === activeId ? ' is-active' : ''}`;
+
+      const info = document.createElement('div');
+      info.className = 'deck-manager-info';
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'deck-manager-name';
+      nameSpan.textContent = rec.name;
+      info.appendChild(nameSpan);
+
+      const countBadge = document.createElement('span');
+      countBadge.className = 'deck-meta-badge';
+      countBadge.textContent = `${rec.cardCount} ${rec.cardCount === 1 ? 'Card' : 'Cards'}`;
+      info.appendChild(countBadge);
+
+      const langBadge = document.createElement('span');
+      langBadge.className = 'deck-meta-badge';
+      langBadge.textContent = rec.language === 'auto' ? 'Auto' : rec.language.toUpperCase();
+      info.appendChild(langBadge);
+
+      const actions = document.createElement('div');
+      actions.className = 'deck-manager-actions';
+
+      if (rec.id !== activeId) {
+        const switchBtn = document.createElement('button');
+        switchBtn.type = 'button';
+        switchBtn.className = 'deck-mini-btn';
+        switchBtn.textContent = 'Switch';
+        switchBtn.addEventListener('click', () => switchActiveDeck(rec.id));
+        actions.appendChild(switchBtn);
+      } else {
+        const activeTag = document.createElement('span');
+        activeTag.className = 'deck-meta-badge';
+        activeTag.textContent = 'Active';
+        actions.appendChild(activeTag);
+      }
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'deck-mini-btn danger';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', () => deleteDeckWithConfirm(rec.id));
+      actions.appendChild(delBtn);
+
+      row.appendChild(info);
+      row.appendChild(actions);
+      listEl.appendChild(row);
+    });
+  }
+
+  function switchActiveDeck(deckId) {
+    if (!deckId || deckId === workspace.activeDeckId) return;
+    stopCurrentAudio();
+    const rec = workspace.switchDeck(deckId);
+    renderDeckSwitcher();
+    syncToolbarUI();
+    syncDeckSettingsUI();
+    renderCard();
+    updateStats();
+    showToast(`Switched to Deck: ${rec.name}`);
+  }
+
+  function createNewDeck() {
+    const nameInput = document.getElementById('newDeckNameInput');
+    const langSelect = document.getElementById('newDeckLangSelect');
+    const name = (nameInput?.value || '').trim();
+    if (!name) {
+      alert('Please enter a Deck name.');
+      return;
+    }
+    const language = langSelect ? langSelect.value : 'auto';
+    const showFrontPhonetic = resolveDefaultShowFrontPhonetic(language);
+    const created = workspace.createDeck({ name, language, showFrontPhonetic });
+    workspace.switchDeck(created.id);
+    if (nameInput) nameInput.value = '';
+    renderDeckSwitcher();
+    syncToolbarUI();
+    syncDeckSettingsUI();
+    renderCard();
+    updateStats();
+    showToast(`Created Deck: ${created.name}`);
+  }
+
+  function renameActiveDeck() {
+    const nameInput = document.getElementById('deckNameInput');
+    const nextName = (nameInput?.value || '').trim();
+    if (!nextName) {
+      alert('Deck name cannot be empty.');
+      return;
+    }
+    const updated = workspace.renameDeck(workspace.activeDeckId, nextName);
+    renderDeckSwitcher();
+    syncDeckSettingsUI();
+    showToast(`Renamed Deck to: ${updated.name}`);
+  }
+
+  function deleteDeckWithConfirm(deckId) {
+    const target = workspace.getDeckRecord(deckId);
+    if (!target) return;
+    const isLast = workspace.decks.length === 1;
+    const msg = isLast
+      ? `Delete the last Deck "${target.name}" (${target.cardCount} Cards)? A fresh empty Default Deck will be created.`
+      : `Delete Deck "${target.name}" (${target.cardCount} Cards)? This cannot be undone.`;
+    if (!confirm(msg)) return;
+
+    stopCurrentAudio();
+    const nextActive = workspace.deleteDeck(deckId);
+    renderDeckSwitcher();
+    syncToolbarUI();
+    syncDeckSettingsUI();
+    renderCard();
+    updateStats();
+    showToast(`Deleted "${target.name}". Active Deck: ${nextActive.name}`);
+  }
+
+  function deleteActiveDeck() {
+    deleteDeckWithConfirm(workspace.activeDeckId);
+  }
+
+  function changeDeckLanguage() {
+    const langSelect = document.getElementById('deckLangSelect');
+    if (!langSelect) return;
+    const language = langSelect.value || 'auto';
+    workspace.updateDeckSettings(workspace.activeDeckId, { language });
+    syncDeckSettingsUI();
+    showToast(`Deck language set to: ${language === 'auto' ? 'Auto-detect' : language}`);
+  }
+
+  function toggleDeckShowFrontPhonetic() {
+    const checkbox = document.getElementById('deckShowFrontPhonetic');
+    if (!checkbox) return;
+    const showFrontPhonetic = Boolean(checkbox.checked);
+    workspace.updateDeckSettings(workspace.activeDeckId, { showFrontPhonetic });
+    renderCard();
+    showToast(showFrontPhonetic ? 'Front phonetic & speak button shown' : 'Front phonetic & speak button hidden');
   }
 
   /* ---------------- Google Cloud TTS Multi-Language & Cost-Sorted Engine ---------------- */
@@ -1860,6 +2433,40 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     return ttsLang || 'en-US';
   }
 
+  const BUILTIN_DECK_LANGUAGES = ['en', 'ja', 'cmn', 'ko', 'es', 'fr', 'de', 'it', 'pt'];
+
+  function populateDeckLanguageSelect(selectEl, currentValue, autoLabel) {
+    if (!selectEl) return;
+
+    const langSet = new Set(BUILTIN_DECK_LANGUAGES);
+    ttsVoicesCatalog.forEach((v) => langSet.add(getBaseLanguageCode(v.languageCode)));
+    const normalizedCurrent = String(currentValue || 'auto').trim() || 'auto';
+    if (normalizedCurrent !== 'auto') {
+      langSet.add(normalizedCurrent);
+    }
+
+    const languages = Array.from(langSet).sort((a, b) => {
+      if (a === 'en') return -1;
+      if (b === 'en') return 1;
+      return getLanguageDisplayName(a).localeCompare(getLanguageDisplayName(b));
+    });
+
+    selectEl.innerHTML = '';
+    const autoOpt = document.createElement('option');
+    autoOpt.value = 'auto';
+    autoOpt.textContent = autoLabel;
+    selectEl.appendChild(autoOpt);
+
+    languages.forEach((code) => {
+      const opt = document.createElement('option');
+      opt.value = code;
+      opt.textContent = getLanguageDisplayName(code);
+      selectEl.appendChild(opt);
+    });
+
+    selectEl.value = normalizedCurrent;
+  }
+
   function populateTtsLanguages() {
     const langSelect = document.getElementById('ttsLangSelect');
     if (!langSelect) return;
@@ -1886,6 +2493,13 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     }
     langSelect.value = ttsLang;
     populateTtsVoices();
+
+    const deckLangSelect = document.getElementById('deckLangSelect');
+    const activeDeckLang = workspace.activeDeckRecord?.language || deckLangSelect?.value || 'auto';
+    populateDeckLanguageSelect(deckLangSelect, activeDeckLang, 'Auto-detect per Card (Recommended)');
+
+    const newDeckLangSelect = document.getElementById('newDeckLangSelect');
+    populateDeckLanguageSelect(newDeckLangSelect, newDeckLangSelect?.value || 'auto', 'Auto');
   }
 
   function populateTtsVoices() {
@@ -1938,10 +2552,14 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       voiceSelect.appendChild(optgroup);
     });
 
-    const hasCurrent = filtered.some(v => v.name === ttsVoiceName);
-    if (!hasCurrent && filtered.length > 0) {
+    const preferredVoice = ttsVoicesByLang[ttsLang] || ttsVoiceName;
+    const hasPreferred = filtered.some(v => v.name === preferredVoice);
+    if (hasPreferred) {
+      ttsVoiceName = preferredVoice;
+    } else if (filtered.length > 0) {
       ttsVoiceName = filtered[0].name;
-      localStorage.setItem(STORAGE_KEY_TTS_VOICE, ttsVoiceName);
+      ttsVoicesByLang[ttsLang] = ttsVoiceName;
+      saveVoicesByLang();
     }
     if (filtered.length > 0) {
       voiceSelect.value = ttsVoiceName;
@@ -2039,15 +2657,17 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
 
   function updateTtsStatusUI() {
     const statusEl = document.getElementById('ttsApiStatus');
-    if (!statusEl) return;
-    if (ttsApiKey) {
-      const tier = getVoiceTierInfo(ttsVoiceName);
-      statusEl.innerText = `✓ Active (${ttsVoiceName} · ${tier.costText})`;
-      statusEl.style.color = 'var(--green)';
-    } else {
-      statusEl.innerText = 'Not set (Using default voice)';
-      statusEl.style.color = 'var(--text-muted)';
+    if (statusEl) {
+      if (ttsApiKey) {
+        const tier = getVoiceTierInfo(ttsVoiceName);
+        statusEl.innerText = `✓ Active (${ttsVoiceName} · ${tier.costText})`;
+        statusEl.style.color = 'var(--green)';
+      } else {
+        statusEl.innerText = 'Not set (Using default voice)';
+        statusEl.style.color = 'var(--text-muted)';
+      }
     }
+    updateFetchAllTabsUI();
   }
 
   function changeTtsLanguage() {
@@ -2055,19 +2675,21 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     if (!langSelect) return;
     ttsLang = langSelect.value;
     localStorage.setItem(STORAGE_KEY_TTS_LANG, ttsLang);
+    ttsVoiceName = ttsVoicesByLang[ttsLang] || ttsVoiceName;
     populateTtsVoices();
-    showToast(`Language set to: ${getLanguageDisplayName(ttsLang)}`);
+    showToast(`Voice catalog language: ${getLanguageDisplayName(ttsLang)}`);
   }
 
   function changeTtsVoice() {
     const selectEl = document.getElementById('ttsVoiceSelect');
     if (!selectEl) return;
     ttsVoiceName = selectEl.value;
-    localStorage.setItem(STORAGE_KEY_TTS_VOICE, ttsVoiceName);
+    ttsVoicesByLang[ttsLang] = ttsVoiceName;
+    saveVoicesByLang();
     updateTtsSelectedMeta();
     updateTtsStatusUI();
     const tier = getVoiceTierInfo(ttsVoiceName);
-    showToast(`Voice: ${ttsVoiceName} (${tier.costText} · ${tier.qualityLabel})`);
+    showToast(`Voice for ${ttsLang.toUpperCase()}: ${ttsVoiceName} (${tier.costText} · ${tier.qualityLabel})`);
   }
 
   function syncTtsSpeedUI() {
@@ -2105,9 +2727,61 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     showToast('Speech speed reset to 1.00x');
   }
 
+  function getDefaultLocaleForLanguage(langBase) {
+    const code = String(langBase || 'en').toLowerCase();
+    const defaults = {
+      en: 'en-US',
+      ja: 'ja-JP',
+      cmn: 'cmn-TW',
+      zh: 'zh-TW',
+      yue: 'yue-HK',
+      ko: 'ko-KR',
+      es: 'es-ES',
+      fr: 'fr-FR',
+      de: 'de-DE',
+      it: 'it-IT',
+      pt: 'pt-BR',
+    };
+    return defaults[code] || (code.includes('-') ? code : 'en-US');
+  }
+
+  function resolveVoiceForLanguage(targetLang) {
+    const langBase = getBaseLanguageCode(targetLang || ttsLang || 'en');
+    const savedName = ttsVoicesByLang[langBase];
+    if (savedName) {
+      const savedObj = ttsVoicesCatalog.find((v) => v.name === savedName);
+      if (savedObj) {
+        return { voiceName: savedObj.name, locale: savedObj.languageCode };
+      }
+      if (getBaseLanguageCode(savedName) === langBase) {
+        const parts = savedName.split('-');
+        const locale = parts.length >= 2 ? `${parts[0]}-${parts[1]}` : getDefaultLocaleForLanguage(langBase);
+        return { voiceName: savedName, locale };
+      }
+    }
+
+    const matching = ttsVoicesCatalog
+      .filter((v) => getVoiceTierInfo(v.name).key !== 'Standard' && getBaseLanguageCode(v.languageCode) === langBase)
+      .sort((a, b) => {
+        const tierA = getVoiceTierInfo(a.name);
+        const tierB = getVoiceTierInfo(b.name);
+        if (tierA.costPerMillion !== tierB.costPerMillion) return tierA.costPerMillion - tierB.costPerMillion;
+        return tierA.sortOrder - tierB.sortOrder;
+      });
+
+    if (matching.length > 0) {
+      return { voiceName: matching[0].name, locale: matching[0].languageCode };
+    }
+
+    return {
+      voiceName: ttsVoiceName,
+      locale: getDefaultLocaleForLanguage(langBase),
+    };
+  }
+
   function previewTtsVoice() {
     const sample = TTS_PREVIEW_TEXT[ttsLang] || TTS_PREVIEW_TEXT.en;
-    playEnglishTTS(sample);
+    playTTS(sample, ttsLang);
   }
 
   async function saveTtsApiKey() {
@@ -2147,15 +2821,15 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     }
   }
 
-  function playFallbackEnglishTTS(text) {
-    const locale = getActiveLocaleCode();
-    const translateLang = locale.toLowerCase().startsWith('cmn-tw')
+  function playFallbackTTS(text, locale) {
+    const resolvedLocale = locale || getActiveLocaleCode();
+    const translateLang = resolvedLocale.toLowerCase().startsWith('cmn-tw')
       ? 'zh-TW'
-      : locale.toLowerCase().startsWith('cmn')
+      : resolvedLocale.toLowerCase().startsWith('cmn')
         ? 'zh-CN'
-        : locale.toLowerCase().startsWith('yue')
+        : resolvedLocale.toLowerCase().startsWith('yue')
           ? 'zh-TW'
-          : getBaseLanguageCode(locale) || 'en';
+          : getBaseLanguageCode(resolvedLocale) || 'en';
 
     const ttsUrl = `https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=${encodeURIComponent(translateLang)}&q=${encodeURIComponent(text)}`;
     const audio = new Audio(ttsUrl);
@@ -2166,38 +2840,39 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       console.warn('Google Translate TTS stream failed; falling back to system speech:', err);
       if ('speechSynthesis' in window) {
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = locale || 'en-US';
+        utterance.lang = resolvedLocale || 'en-US';
         utterance.rate = ttsSpeakingRate;
         window.speechSynthesis.speak(utterance);
       }
     });
   }
 
-  async function playEnglishTTS(text) {
+  async function playTTS(text, targetLang = 'en') {
     const cleanText = String(text || '').trim();
     if (!cleanText) return;
 
     stopCurrentAudio();
 
+    const { voiceName, locale } = resolveVoiceForLanguage(targetLang);
+
     // If no API key is configured, use the free default fallback voice
     if (!ttsApiKey) {
-      playFallbackEnglishTTS(cleanText);
+      playFallbackTTS(cleanText, locale);
       return;
     }
 
-    const isJourneyVoice = ttsVoiceName.includes('Journey');
+    const isJourneyVoice = voiceName.includes('Journey');
 
     // Check in-memory audio cache (keyed by voice name + rate + text)
-    const cacheKey = `${ttsVoiceName}_${ttsSpeakingRate}_${cleanText}`;
+    const cacheKey = `${voiceName}_${ttsSpeakingRate}_${cleanText}`;
     if (ttsAudioCache.has(cacheKey)) {
       const audio = new Audio(`data:audio/mp3;base64,${ttsAudioCache.get(cacheKey)}`);
       if (isJourneyVoice) audio.playbackRate = ttsSpeakingRate;
       currentAudio = audio;
-      audio.play().catch(() => playFallbackEnglishTTS(cleanText));
+      audio.play().catch(() => playFallbackTTS(cleanText, locale));
       return;
     }
 
-    const langCode = getActiveLocaleCode();
     const audioConfig = { audioEncoding: 'MP3' };
     if (!isJourneyVoice) {
       audioConfig.speakingRate = ttsSpeakingRate;
@@ -2210,7 +2885,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           input: { text: cleanText },
-          voice: { languageCode: langCode, name: ttsVoiceName },
+          voice: { languageCode: locale, name: voiceName },
           audioConfig
         })
       });
@@ -2228,7 +2903,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     } catch (err) {
       console.warn('Google Cloud TTS request failed; falling back to default voice:', err);
       showToast('Cloud TTS unavailable or invalid key; using default voice.');
-      playFallbackEnglishTTS(cleanText);
+      playFallbackTTS(cleanText, locale);
     }
   }
 
@@ -2237,9 +2912,12 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       e.preventDefault();
       e.stopPropagation();
     }
-    const card = deck.currentCard;
+    const card = workspace.activeDeck.currentCard;
     if (!card) return;
-    playEnglishTTS(card.word);
+    const rec = workspace.activeDeckRecord;
+    const lang = resolveCardLanguage(card, rec ? rec.language : 'auto');
+    const spokenText = lang === 'ja' ? extractKanaReading(card.word, card.phonetic) : card.word;
+    playTTS(spokenText, lang);
   }
 
   function speakCurrentExample(e) {
@@ -2247,40 +2925,62 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       e.preventDefault();
       e.stopPropagation();
     }
-    const card = deck.currentCard;
-    if (!card) return;
-    if (card.example) {
-      playEnglishTTS(card.example);
+    const card = workspace.activeDeck.currentCard;
+    if (!card || !card.example) return;
+    const rec = workspace.activeDeckRecord;
+    const deckLang = rec ? rec.language : 'auto';
+    const lang = deckLang && deckLang !== 'auto'
+      ? deckLang
+      : resolveCardLanguage(card.example, 'auto');
+    playTTS(card.example, lang);
+  }
+
+  /* ---------------- Sheet Source Fetch Engine & Optional Tab Discovery ---------------- */
+  let discoveredTabsSourceUrl = '';
+  let discoveredTabsSpreadsheetId = '';
+  let discoveredTabs = [];
+
+  function setSheetSourceError(msg) {
+    const errEl = document.getElementById('sheetSourceError');
+    if (!errEl) return;
+    const text = String(msg || '').trim();
+    errEl.textContent = text;
+    errEl.classList.toggle('is-visible', Boolean(text));
+  }
+
+  function updateFetchAllTabsUI() {
+    const btn = document.getElementById('fetchAllTabsBtn');
+    const hint = document.getElementById('sheetTabsApiHint');
+    const hasKey = Boolean(ttsApiKey);
+    if (btn) {
+      btn.disabled = !hasKey;
+    }
+    if (hint) {
+      hint.textContent = hasKey
+        ? 'Uses your saved Google Cloud API Key (Sheets API v4) to list all tabs'
+        : 'Requires Google Cloud API Key (above) with Sheets API enabled';
     }
   }
 
-  /* ---------------- Fetch Engine (Supports Google Sheets & CSV with JSONP CORS Fallback) ---------------- */
-  function extractGoogleSheetInfo(rawUrl) {
-    const url = String(rawUrl || '').trim();
-    const gidMatch = url.match(/[#?&]gid=(\d+)/);
-    const gid = gidMatch ? gidMatch[1] : null;
-
-    // 1. "Publish to web" URL: /spreadsheets/(u/0/)?d/e/2PACX-.../pubhtml or /pub
-    const pubMatch = url.match(/docs\.google\.com\/(?:a\/[^/]+\/)?spreadsheets\/(?:u\/\d+\/)?d\/e\/([a-zA-Z0-9-_]+)/);
-    if (pubMatch) {
-      return { type: 'published', pubId: pubMatch[1], gid };
+  async function fetchTextWithCacheBust(url) {
+    const fetchUrl = url.includes('?') ? `${url}&_t=${Date.now()}` : `${url}?_t=${Date.now()}`;
+    const response = await fetch(fetchUrl);
+    if (!response.ok) {
+      throw new Error(`HTTP Error: ${response.status}`);
     }
-
-    // 2. Standard Google Sheets URL: /spreadsheets/(u/0/)?d/<SHEET_ID>/...
-    const stdMatch = url.match(/docs\.google\.com\/(?:a\/[^/]+\/)?spreadsheets\/(?:u\/\d+\/)?d\/(?!e\/)([a-zA-Z0-9-_]+)/);
-    if (stdMatch) {
-      return { type: 'standard', sheetId: stdMatch[1], gid: gid || '0' };
-    }
-
-    return null;
+    return response.text();
   }
 
-  function isHeaderRow(firstCell) {
-    const val = String(firstCell || '').trim().toLowerCase();
-    return val.includes('單字') || val === 'word' || val.includes('(word)') || val === 'vocabulary';
+  async function fetchJsonResponse(url) {
+    const response = await fetch(url);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error((data.error && data.error.message) || `HTTP Error: ${response.status}`);
+    }
+    return data;
   }
 
-  function fetchGoogleSheetViaJsonp(sheetId, gid) {
+  function fetchGvizJsonp(buildUrl) {
     return new Promise((resolve, reject) => {
       const cbName = `__gvizCb_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
       const script = document.createElement('script');
@@ -2303,55 +3003,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
         settled = true;
         clearTimeout(timer);
         cleanup();
-
-        if (!response || response.status === 'error' || !response.table) {
-          const msg = (response && response.errors && response.errors[0] && response.errors[0].detailed_message)
-            || 'Google Sheets returned an error. Ensure sharing is set to "Anyone with the link can view".';
-          reject(new Error(msg));
-          return;
-        }
-
-        const table = response.table;
-        const rows = [];
-
-        // Include cols labels if Google promoted the first data row into headers
-        const colLabels = (table.cols || []).map(c => (c && c.label ? String(c.label).trim() : ''));
-        const nonEmptyLabels = colLabels.filter(Boolean);
-        if (nonEmptyLabels.length >= 2 && !isHeaderRow(colLabels[0])) {
-          rows.push(colLabels);
-        }
-
-        (table.rows || []).forEach(r => {
-          if (!r || !Array.isArray(r.c)) return;
-          const cells = r.c.map(cell => {
-            if (!cell) return '';
-            if (cell.f !== undefined && cell.f !== null) return String(cell.f).trim();
-            if (cell.v !== undefined && cell.v !== null) return String(cell.v).trim();
-            return '';
-          });
-          if (cells.length >= 2 && cells[0].length > 0) {
-            rows.push(cells);
-          }
-        });
-
-        const parsed = [];
-        for (let i = 0; i < rows.length; i++) {
-          const tokens = rows[i];
-          if (i === 0 && isHeaderRow(tokens[0])) continue;
-          if (tokens.length >= 2 && tokens[0].trim().length > 0) {
-            parsed.push({
-              word: tokens[0].trim(),
-              phonetic: tokens[1] || '',
-              pos: tokens[2] || '',
-              meaning: tokens[3] || '',
-              example: tokens[4] || '',
-              example_zh: tokens[5] || '',
-              related: tokens[6] || '',
-              tag: tokens[7] || 'Imported'
-            });
-          }
-        }
-        resolve(parsed);
+        resolve(response);
       };
 
       script.onerror = function() {
@@ -2362,107 +3014,212 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
         reject(new Error('Could not load Google Sheet. Make sure sharing is set to "Anyone with the link can view".'));
       };
 
-      script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?gid=${encodeURIComponent(gid || '0')}&tqx=responseHandler:${cbName}`;
+      script.src = buildUrl(cbName);
       document.head.appendChild(script);
     });
   }
 
-  async function fetchVocabularyFile(rawUrl, isUserTriggered = true) {
-    const statusLabel = document.getElementById('githubFetchStatus');
-    if (statusLabel) statusLabel.innerText = "Loading...";
+  async function syncActiveDeckFromSource(rawUrlOverride = null, tabNameOverride = '') {
+    const statusLabel = document.getElementById('sheetSourceStatus');
+    setSheetSourceError('');
+
+    if (rawUrlOverride !== null) {
+      let parsedSource;
+      try {
+        parsedSource = parseSheetSource(rawUrlOverride, { tabName: tabNameOverride });
+      } catch (validationErr) {
+        if (statusLabel) statusLabel.innerText = 'Invalid source';
+        setSheetSourceError(validationErr.message || 'Invalid Sheet Source configuration.');
+        return false;
+      }
+      workspace.updateDeckSettings(workspace.activeDeckId, { sheetSource: parsedSource });
+    }
+
+    if (statusLabel) statusLabel.innerText = 'Syncing...';
 
     try {
-      const sheetInfo = extractGoogleSheetInfo(rawUrl);
-      let processUrl = rawUrl.trim();
-      let parsed = [];
-
-      if (sheetInfo && sheetInfo.type === 'published') {
-        const gidPart = sheetInfo.gid ? `&gid=${sheetInfo.gid}&single=true` : '';
-        processUrl = `https://docs.google.com/spreadsheets/d/e/${sheetInfo.pubId}/pub?output=csv${gidPart}`;
-      } else if (sheetInfo && sheetInfo.type === 'standard') {
-        processUrl = `https://docs.google.com/spreadsheets/d/${sheetInfo.sheetId}/gviz/tq?tqx=out:csv&gid=${sheetInfo.gid}`;
-      }
-
-      const fetchUrl = processUrl.includes('?') ? `${processUrl}&_t=${Date.now()}` : `${processUrl}?_t=${Date.now()}`;
-
-      let fetchFailedErr = null;
-      try {
-        const response = await fetch(fetchUrl);
-        if (!response.ok) {
-          throw new Error(`HTTP Error: ${response.status}`);
-        }
-
-        const csvText = await response.text();
-        const textTrimmed = csvText.trim();
-        if (textTrimmed.startsWith('<!DOCTYPE') || textTrimmed.startsWith('<html') || textTrimmed.includes('og:type content=Google Docs')) {
-          throw new Error("Fetched content is an HTML page instead of CSV data. Please ensure Google Sheets sharing is set to 'Anyone with the link can view'.");
-        }
-
-        parsed = parseCSVText(csvText);
-      } catch (err) {
-        fetchFailedErr = err;
-        // Fallback to Google Visualization JSONP for standard Google Sheets URLs (bypasses CORS / file:// restrictions)
-        if (sheetInfo && sheetInfo.type === 'standard') {
-          console.warn('Direct CSV fetch failed, retrying via Google Visualization JSONP:', err);
-          parsed = await fetchGoogleSheetViaJsonp(sheetInfo.sheetId, sheetInfo.gid);
-          fetchFailedErr = null;
-        }
-      }
-
-      if (fetchFailedErr) {
-        throw fetchFailedErr;
-      }
-
-      if (parsed.length === 0) {
-        throw new Error("CSV content is empty or not in a valid vocabulary format.");
-      }
-
       const modeRadio = document.querySelector('input[name="importMode"]:checked');
-      const mode = modeRadio ? modeRadio.value : 'append';
+      const mode = modeRadio && modeRadio.value === 'replace' ? 'replace' : 'append';
 
-      deck.mergeCards(parsed, mode === 'replace' ? 'replace' : 'append');
-      saveDeckSnapshot();
-      localStorage.setItem(STORAGE_KEY_GITHUB_URL, rawUrl);
+      const result = await workspace.syncActiveDeck({
+        mode,
+        fetchText: fetchTextWithCacheBust,
+        fetchJsonp: fetchGvizJsonp,
+      });
+
+      renderDeckSwitcher();
+      syncDeckSettingsUI();
       renderCard();
       updateStats();
 
-      if (statusLabel) statusLabel.innerText = `Loaded ${parsed.length} words`;
-      showToast(`Loaded ${parsed.length} words! Total in deck: ${deck.totalCount}`);
-
-      if (isUserTriggered) {
-        closeImportModal();
-      }
+      if (statusLabel) statusLabel.innerText = `Synced ${result.importedCount} Cards`;
+      showToast(`Synced ${result.importedCount} Cards! Total in Deck: ${result.totalCount}`);
+      closeImportModal();
       return true;
     } catch (err) {
-      console.warn("Unable to fetch source automatically:", err);
-      if (statusLabel) statusLabel.innerText = "Load failed";
-      
-      if (isUserTriggered) {
-        const isNetworkErr = /NetworkError|Failed to fetch|Load failed/i.test(String(err.message || ''));
-        const hint = isNetworkErr
-          ? '\n\nTroubleshooting:\n1. In Google Sheets, click Share → General access → "Anyone with the link" (Viewer).\n2. Or use File → Share → Publish to web → CSV and paste that link.\n3. Check that you are connected to the internet and not blocked by a firewall/ad-blocker.'
-          : '';
-        alert(`Load failed: ${err.message}${hint}`);
-      } else {
-        renderCard();
-        updateStats();
-      }
+      console.warn('Unable to sync Sheet Source:', err);
+      if (statusLabel) statusLabel.innerText = 'Sync failed';
+      setSheetSourceError(err.message || 'Unable to sync Sheet Source.');
+
+      const isNetworkErr = /NetworkError|Failed to fetch|Load failed/i.test(String(err.message || ''));
+      const hint = isNetworkErr
+        ? '\n\nTroubleshooting:\n1. In Google Sheets, click Share → General access → "Anyone with the link" (Viewer).\n2. Or use File → Share → Publish to web → CSV and paste that link.\n3. Check that you are connected to the internet and not blocked by a firewall/ad-blocker.'
+        : '';
+      alert(`Sync failed: ${err.message}${hint}`);
       return false;
     }
   }
-  
-  function syncFromGitHub() {
-    const url = document.getElementById('githubUrlInput').value.trim() || './vocabulary.csv';
-    fetchVocabularyFile(url, true);
+
+  function syncActiveSheetSource() {
+    const rec = workspace.activeDeckRecord;
+    if (!rec || !rec.sheetSource) {
+      openImportModal();
+      showToast('Configure a Sheet Source URL for this Deck first.');
+      return;
+    }
+    syncActiveDeckFromSource(null);
   }
 
   function fetchCustomUrl() {
-    const url = document.getElementById('githubUrlInput').value.trim();
+    const url = document.getElementById('sheetSourceUrlInput').value.trim();
+    const tabName = (document.getElementById('sheetTabNameInput')?.value || '').trim();
     if (!url) {
-      alert("Please enter a valid CSV or Google Sheets URL.");
+      setSheetSourceError('Please enter a valid Google Sheets or CSV URL.');
       return;
     }
-    fetchVocabularyFile(url, true);
+    syncActiveDeckFromSource(url, tabName);
+  }
+
+  function renderDiscoveredTabs() {
+    const picker = document.getElementById('sheetTabsPicker');
+    const listEl = document.getElementById('sheetTabsList');
+    const summaryEl = document.getElementById('sheetTabsSummary');
+    const addBtn = document.getElementById('addSelectedTabsBtn');
+    if (!picker || !listEl) return;
+
+    if (!discoveredTabs.length) {
+      picker.classList.remove('is-visible');
+      listEl.innerHTML = '';
+      return;
+    }
+
+    picker.classList.add('is-visible');
+    listEl.innerHTML = '';
+
+    let newTabCount = 0;
+    discoveredTabs.forEach((tab, index) => {
+      const existing = isSheetTabBound(workspace.decks, discoveredTabsSpreadsheetId, tab);
+      if (!existing) newTabCount += 1;
+
+      const row = document.createElement('div');
+      row.className = `sheet-tab-item${existing ? ' is-existing' : ''}`;
+
+      const label = document.createElement('label');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.dataset.tabIndex = String(index);
+      checkbox.checked = !existing;
+      checkbox.disabled = existing;
+
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = tab.title;
+      titleSpan.style.fontWeight = '600';
+
+      label.appendChild(checkbox);
+      label.appendChild(titleSpan);
+
+      const meta = document.createElement('span');
+      meta.className = 'deck-meta-badge';
+      meta.textContent = existing ? 'Already added' : `gid=${tab.gid}`;
+
+      row.appendChild(label);
+      row.appendChild(meta);
+      listEl.appendChild(row);
+    });
+
+    if (summaryEl) {
+      summaryEl.textContent = `Discovered ${discoveredTabs.length} ${discoveredTabs.length === 1 ? 'Tab' : 'Tabs'} (${newTabCount} new)`;
+    }
+    if (addBtn) {
+      addBtn.disabled = newTabCount === 0;
+    }
+  }
+
+  function clearDiscoveredTabs() {
+    discoveredTabsSourceUrl = '';
+    discoveredTabsSpreadsheetId = '';
+    discoveredTabs = [];
+    renderDiscoveredTabs();
+  }
+
+  async function discoverSheetTabs() {
+    setSheetSourceError('');
+    if (!ttsApiKey) {
+      setSheetSourceError('Save a Google Cloud API Key in the TTS section above to fetch all tabs.');
+      return;
+    }
+
+    const inputUrl = (document.getElementById('sheetSourceUrlInput')?.value || '').trim();
+    const rec = workspace.activeDeckRecord;
+    const url = inputUrl || rec?.sheetSource?.url || '';
+    if (!url) {
+      setSheetSourceError('Paste a standard Google Sheets (/spreadsheets/d/<id>/) URL first.');
+      return;
+    }
+
+    const btn = document.getElementById('fetchAllTabsBtn');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Fetching Tabs...';
+    }
+
+    try {
+      const parsed = parseSheetSource(url);
+      const tabs = await fetchSheetTabs(url, ttsApiKey, { fetchJson: fetchJsonResponse });
+      discoveredTabsSourceUrl = url;
+      discoveredTabsSpreadsheetId = parsed?.spreadsheetId || '';
+      discoveredTabs = tabs;
+      renderDiscoveredTabs();
+      showToast(`Found ${tabs.length} ${tabs.length === 1 ? 'tab' : 'tabs'} in Google Sheet.`);
+    } catch (err) {
+      console.warn('Unable to discover Sheet tabs:', err);
+      setSheetSourceError(err.message || 'Could not fetch tabs from Google Sheets API v4.');
+    } finally {
+      if (btn) {
+        btn.textContent = 'Fetch All Tabs';
+        btn.disabled = !ttsApiKey;
+      }
+    }
+  }
+
+  function addSelectedSheetTabs() {
+    setSheetSourceError('');
+    const listEl = document.getElementById('sheetTabsList');
+    if (!listEl || !discoveredTabs.length || !discoveredTabsSourceUrl) return;
+
+    const selectedTabs = [];
+    listEl.querySelectorAll('input[type="checkbox"]:checked:not(:disabled)').forEach((cb) => {
+      const idx = Number(cb.dataset.tabIndex);
+      if (!Number.isNaN(idx) && discoveredTabs[idx]) {
+        selectedTabs.push(discoveredTabs[idx]);
+      }
+    });
+
+    if (selectedTabs.length === 0) {
+      showToast('Select at least one new tab to add.');
+      return;
+    }
+
+    try {
+      const { added, skipped } = workspace.addDecksFromSheetTabs(discoveredTabsSourceUrl, selectedTabs);
+      renderDeckSwitcher();
+      syncDeckSettingsUI();
+      renderDiscoveredTabs();
+      const skippedNote = skipped.length > 0 ? ` (${skipped.length} already existed)` : '';
+      showToast(`Added ${added.length} ${added.length === 1 ? 'Deck' : 'Decks'}${skippedNote}!`);
+    } catch (err) {
+      setSheetSourceError(err.message || 'Could not add selected tabs.');
+    }
   }
 
   /* ---------------- Theme Engine ---------------- */
@@ -2479,19 +3236,8 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   /* ---------------- Deck Persistence & Study Actions ---------------- */
-  function saveLearningState(snapshot = deck.getSnapshot()) {
-    const { mastered, review } = snapshot;
-    localStorage.setItem(STORAGE_KEY_MASTERED, JSON.stringify(mastered));
-    localStorage.setItem(STORAGE_KEY_REVIEW, JSON.stringify(review));
-  }
-
-  function saveDeckSnapshot() {
-    const snapshot = deck.getSnapshot();
-    localStorage.setItem(STORAGE_KEY_VOCAB, JSON.stringify(snapshot.cards));
-    saveLearningState(snapshot);
-  }
-
   function syncShuffleButtonUI() {
+    const deck = workspace.activeDeck;
     const btn = document.getElementById('shuffleBtn');
     if (!btn) return;
     btn.classList.toggle('active', deck.isShuffled);
@@ -2499,10 +3245,12 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function syncFlipUI() {
+    const deck = workspace.activeDeck;
     document.getElementById('flashcard').classList.toggle('is-flipped', deck.isFlipped);
   }
 
   function toggleReverse() {
+    const deck = workspace.activeDeck;
     deck.toggleReverse();
     const btn = document.getElementById('reverseBtn');
     if (deck.isReversed) {
@@ -2518,8 +3266,9 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function toggleShuffle() {
+    const deck = workspace.activeDeck;
     if (deck.totalCount === 0 || (deck.visibleCount === 0 && !deck.isShuffled)) {
-      showToast('No cards available to shuffle');
+      showToast('No Cards available to shuffle');
       return;
     }
     deck.toggleShuffle();
@@ -2529,6 +3278,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function setFilter(filterType) {
+    const deck = workspace.activeDeck;
     deck.setFilter(filterType);
     document.querySelectorAll('.tab-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.filter === deck.filter);
@@ -2538,6 +3288,8 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function renderCard() {
+    const deck = workspace.activeDeck;
+    const rec = workspace.activeDeckRecord;
     syncFlipUI();
 
     const emptyView = document.getElementById('emptyStateView');
@@ -2546,7 +3298,8 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     if (deck.totalCount === 0) {
       emptyView.style.display = "flex";
       frontContent.style.display = "none";
-      document.getElementById('emptyTitle').innerText = "No vocabulary loaded yet";
+      document.getElementById('emptyTitle').innerText = `No Cards in "${rec ? rec.name : 'Deck'}" yet`;
+      document.getElementById('emptyDesc').innerHTML = 'Import a CSV/TSV file, paste vocabulary directly, or bind a public <strong>Google Sheets</strong> Sheet Source in Settings.';
       document.getElementById('emptyBtnGroup').style.display = "flex";
       document.getElementById('cardCounter').innerText = "0 / 0";
       document.getElementById('progressBar').style.width = "0%";
@@ -2558,12 +3311,12 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     if (deck.visibleCount === 0) {
       emptyView.style.display = "flex";
       frontContent.style.display = "none";
-      document.getElementById('emptyTitle').innerText = "🎉 No cards in this category!";
-      
+      document.getElementById('emptyTitle').innerText = "🎉 No Cards in this category!";
+
       const filterNames = { unlearned: 'Unlearned', review: 'Review', mastered: 'Mastered', all: 'All' };
-      document.getElementById('emptyDesc').innerText = `Great job! There are currently no cards in "${filterNames[deck.filter] || ''}". Select another tab above to continue studying.`;
+      document.getElementById('emptyDesc').innerText = `Great job! There are currently no Cards in "${filterNames[deck.filter] || ''}". Select another tab above to continue studying.`;
       document.getElementById('emptyBtnGroup').style.display = "none";
-      
+
       document.getElementById('cardCounter').innerText = "0 / 0";
       document.getElementById('progressBar').style.width = "100%";
       document.getElementById('currentStatusText').innerText = "Category complete";
@@ -2575,29 +3328,34 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     frontContent.style.display = "flex";
 
     const card = deck.currentCard;
+    const showFrontPhonetic = rec ? Boolean(rec.showFrontPhonetic) : true;
 
     const frontWordEl = document.getElementById('frontWord');
     const frontPhoneticRow = document.getElementById('frontPhoneticRow');
+    const frontPhoneticEl = document.getElementById('frontPhonetic');
+    const frontSpeakBtn = document.getElementById('frontSpeakBtn');
     const frontHintEl = document.getElementById('frontHint');
     const backWordEl = document.getElementById('backWord');
     const backMeaningEl = document.getElementById('backMeaning');
 
     if (!deck.isReversed) {
-      // 標準模式：正面英文，背面中文與例句
       frontWordEl.innerText = card.word || '';
       frontWordEl.classList.remove('is-reversed-front');
       frontPhoneticRow.style.display = 'flex';
-      document.getElementById('frontPhonetic').innerText = card.phonetic || '';
+      frontPhoneticEl.innerText = showFrontPhonetic ? (card.phonetic || '') : '';
+      frontPhoneticEl.style.display = showFrontPhonetic && card.phonetic ? 'inline' : 'none';
+      if (frontSpeakBtn) {
+        frontSpeakBtn.style.display = showFrontPhonetic ? 'inline-flex' : 'none';
+      }
       frontHintEl.innerText = 'Click the "Flip Card" button below to view the definition and example';
 
       backWordEl.classList.remove('is-reversed-back');
       backMeaningEl.classList.remove('is-reversed-back');
     } else {
-      // Reverse 模式：正面中文，背面英文、中文釋義與例句
       frontWordEl.innerText = card.meaning || '';
       frontWordEl.classList.add('is-reversed-front');
       frontPhoneticRow.style.display = 'none';
-      frontHintEl.innerText = 'Click the "Flip Card" button below to view the English word and example';
+      frontHintEl.innerText = 'Click the "Flip Card" button below to view the word and example';
 
       backWordEl.classList.add('is-reversed-back');
       backMeaningEl.classList.add('is-reversed-back');
@@ -2647,7 +3405,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function updateStats() {
-    const stats = deck.stats;
+    const stats = workspace.activeDeck.stats;
     document.getElementById('countAll').innerText = stats.total;
     document.getElementById('countUnlearned').innerText = stats.unlearned;
     document.getElementById('countReview').innerText = stats.review;
@@ -2656,12 +3414,14 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function flipCard() {
+    const deck = workspace.activeDeck;
     if (!deck.currentCard) return;
     deck.flip();
     syncFlipUI();
   }
 
   function nextCard() {
+    const deck = workspace.activeDeck;
     if (!deck.currentCard) return;
     stopCurrentAudio();
     deck.next();
@@ -2669,6 +3429,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function prevCard() {
+    const deck = workspace.activeDeck;
     if (!deck.currentCard) return;
     stopCurrentAudio();
     deck.prev();
@@ -2680,13 +3441,14 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       e.preventDefault();
       e.stopPropagation();
     }
+    const deck = workspace.activeDeck;
     const card = deck.currentCard;
     if (!card) return;
 
     const wasInReview = deck.isCurrentInReview;
     deck.toggleReview();
     showToast(wasInReview ? `Removed from Review: ${card.word}` : `Added to Review: ${card.word}`);
-    saveLearningState();
+    workspace.save();
     renderCard();
   }
 
@@ -2695,21 +3457,24 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       e.preventDefault();
       e.stopPropagation();
     }
+    const deck = workspace.activeDeck;
     const card = deck.currentCard;
     if (!card) return;
 
     stopCurrentAudio();
     deck.markStatus(status);
     showToast(status === 'mastered' ? `Mastered: ${card.word}` : `Marked for Review: ${card.word}`);
-    saveLearningState();
+    workspace.save();
     renderCard();
   }
 
   function resetProgress() {
+    const deck = workspace.activeDeck;
     if (deck.totalCount === 0) return;
-    if (confirm('Reset all Mastered and Review progress? (Your vocabulary list will not be deleted.)')) {
+    const rec = workspace.activeDeckRecord;
+    if (confirm(`Reset all Mastered and Review progress in "${rec ? rec.name : 'this Deck'}"? (Your Cards will not be deleted.)`)) {
       deck.resetProgress();
-      saveLearningState();
+      workspace.save();
       renderCard();
       updateStats();
       showToast('Learning progress has been reset');
@@ -2717,15 +3482,18 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
   }
 
   function clearAllVocab() {
+    const deck = workspace.activeDeck;
+    const rec = workspace.activeDeckRecord;
     if (deck.totalCount === 0) {
       showToast('Deck is already empty');
       return;
     }
-    if (confirm(`⚠️ Warning: Clear all ${deck.totalCount} words from the deck? This cannot be undone!`)) {
+    if (confirm(`⚠️ Warning: Clear all ${deck.totalCount} Cards from "${rec ? rec.name : 'this Deck'}"? This cannot be undone!`)) {
       deck.clear();
-      localStorage.removeItem(STORAGE_KEY_VOCAB);
-      saveLearningState();
-      syncShuffleButtonUI();
+      workspace.save();
+      renderDeckSwitcher();
+      syncToolbarUI();
+      syncDeckSettingsUI();
       renderCard();
       updateStats();
       closeImportModal();
@@ -2738,7 +3506,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       e.preventDefault();
       e.stopPropagation();
     }
-    const card = deck.currentCard;
+    const card = workspace.activeDeck.currentCard;
     if (!card || !card.word) return;
     navigator.clipboard.writeText(card.word).then(() => {
       showToast(`📋 Copied: ${card.word}`);
@@ -2750,7 +3518,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       e.preventDefault();
       e.stopPropagation();
     }
-    const card = deck.currentCard;
+    const card = workspace.activeDeck.currentCard;
     if (!card) return;
     const textToCopy = (card.example || '').trim();
     if (!textToCopy) return;
@@ -2761,6 +3529,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
 
   /* ---------------- Import & Export System ---------------- */
   function openImportModal() {
+    syncDeckSettingsUI();
     document.getElementById('importModal').classList.add('active');
   }
 
@@ -2772,6 +3541,11 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     if (e.target.id === 'importModal') {
       closeImportModal();
     }
+  }
+
+  function triggerCsvFileInput() {
+    const input = document.getElementById('csvFileInput');
+    if (input) input.click();
   }
 
   function handleFileSelect(event) {
@@ -2786,91 +3560,46 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     reader.readAsText(file, 'UTF-8');
   }
 
-  function parseCSVText(text) {
-    const lines = text.split(/\r?\n/).filter(line => line.trim().length > 0);
-    const results = [];
-    
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      if (i === 0 && (line.includes('單字') || line.includes('Word') || line.includes('word'))) {
-        continue;
-      }
-      
-      let tokens = [];
-      let delimiter = line.includes('\t') ? '\t' : ',';
-      
-      if (delimiter === ',') {
-        let insideQuote = false;
-        let token = '';
-        for (let j = 0; j < line.length; j++) {
-          let c = line[j];
-          if (c === '"') {
-            insideQuote = !insideQuote;
-          } else if (c === ',' && !insideQuote) {
-            tokens.push(token.trim().replace(/^"|"$/g, ''));
-            token = '';
-          } else {
-            token += c;
-          }
-        }
-        tokens.push(token.trim().replace(/^"|"$/g, ''));
-      } else {
-        tokens = line.split('\t').map(t => t.trim().replace(/^"|"$/g, ''));
-      }
-
-      if (tokens.length >= 2 && tokens[0].trim().length > 0) {
-        results.push({
-          word: tokens[0].trim(),
-          phonetic: tokens[1] || '',
-          pos: tokens[2] || '',
-          meaning: tokens[3] || '',
-          example: tokens[4] || '',
-          example_zh: tokens[5] || '',
-          related: tokens[6] || '',
-          tag: tokens[7] || 'Imported'
-        });
-      }
-    }
-    return results;
-  }
-
   function processImport() {
     const rawText = document.getElementById('pasteInput').value.trim();
     if (!rawText) {
-      alert('Please paste vocabulary content or select a CSV file first.');
+      alert('Please paste vocabulary content or select a CSV/TSV file first.');
       return;
     }
 
-    const parsed = parseCSVText(rawText);
-    if (parsed.length === 0) {
-      alert('Could not parse any valid entries. Please check the format: "Word,Phonetic,Part of Speech,Meaning".');
-      return;
-    }
+    const modeRadio = document.querySelector('input[name="importMode"]:checked');
+    const mode = modeRadio && modeRadio.value === 'replace' ? 'replace' : 'append';
 
-    const mode = document.querySelector('input[name="importMode"]:checked').value;
-    deck.mergeCards(parsed, mode === 'replace' ? 'replace' : 'append');
-    saveDeckSnapshot();
-    renderCard();
-    updateStats();
-    closeImportModal();
-    document.getElementById('pasteInput').value = '';
-    showToast(`Imported ${parsed.length} words! Total in deck: ${deck.totalCount}`);
+    try {
+      const result = workspace.importCardsToActiveDeck(rawText, mode);
+      renderDeckSwitcher();
+      syncDeckSettingsUI();
+      renderCard();
+      updateStats();
+      closeImportModal();
+      document.getElementById('pasteInput').value = '';
+      showToast(`Imported ${result.importedCount} Cards! Total in Deck: ${result.totalCount}`);
+    } catch (err) {
+      alert(err.message || 'Could not parse any valid Cards. Please check the format: "Word,Phonetic,Part of Speech,Meaning".');
+    }
   }
 
   function downloadTemplateCsv() {
     const sample = `"Word","Phonetic","Part of Speech","Meaning","Example","Example Translation","Related Words","Tags"
 "negotiate","[nı'goʃı,et]","v.","to discuss formally to reach an agreement","We have been negotiating with them for two weeks.","We have been discussing terms with them for two weeks.","negotiation (n.); negotiator (n.)","Business"
-"revenue","['rɛvə,nju]","n.","income generated from business operations","The company's annual revenue increased by 20%.","The company's yearly income grew by 20%.","income (n.); profit (n.)","Finance"`;
-    
+"食べる","たべる","v.","to eat","毎日朝ごはんを食べます。","I eat breakfast every day.","食事 (しょくじ)","JLPT N5"`;
+
     const blob = new Blob(["\uFEFF" + sample], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "Vocabulary_Template.csv";
+    link.download = "Flashcards_Template.csv";
     link.click();
     showToast('CSV template downloaded');
   }
 
   function exportVocabCSV() {
+    const deck = workspace.activeDeck;
+    const rec = workspace.activeDeckRecord;
     const cards = deck.cards;
     if (cards.length === 0) {
       showToast('Deck is empty; nothing to export');
@@ -2883,16 +3612,23 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       csvContent += `${escape(card.word)},${escape(card.phonetic)},${escape(card.pos)},${escape(card.meaning)},${escape(card.example)},${escape(card.example_zh)},${escape(card.related)},${escape(card.tag)}\n`;
     });
 
+    const safeName = (rec ? rec.name : 'Deck').replace(/[^a-zA-Z0-9\u3040-\u30FF\u4E00-\u9FFF_-]+/g, '_');
     const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `Vocabulary_Backup_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `Flashcards_${safeName}_${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
-    showToast(`Exported ${cards.length} words!`);
+    showToast(`Exported ${cards.length} Cards from "${rec ? rec.name : 'Deck'}"!`);
   }
 
   // Bridge inline HTML event handlers onto window for ES Module scope
   Object.assign(window, {
+    switchActiveDeck,
+    renameActiveDeck,
+    deleteActiveDeck,
+    changeDeckLanguage,
+    toggleDeckShowFrontPhonetic,
+    createNewDeck,
     setFilter,
     toggleReverse,
     toggleShuffle,
@@ -2915,11 +3651,15 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     previewTtsSpeedLabel,
     changeTtsSpeed,
     resetTtsSpeed,
-    syncFromGitHub,
+    syncActiveSheetSource,
     openImportModal,
     closeImportModal,
     handleModalOverlayClick,
     fetchCustomUrl,
+    discoverSheetTabs,
+    clearDiscoveredTabs,
+    addSelectedSheetTabs,
+    triggerCsvFileInput,
     handleFileSelect,
     downloadTemplateCsv,
     exportVocabCSV,
