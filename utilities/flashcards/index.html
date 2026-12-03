@@ -1114,6 +1114,95 @@
       background: var(--accent-hover);
     }
 
+    .github-fetch-btn:disabled,
+    .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .sheet-error-msg {
+      display: none;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: #dc3545;
+      background: rgba(220, 53, 69, 0.08);
+      border: 1px solid rgba(220, 53, 69, 0.3);
+      border-radius: 4px;
+      padding: 8px 10px;
+    }
+
+    .sheet-error-msg.is-visible {
+      display: block;
+    }
+
+    .sheet-tabs-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border-color);
+    }
+
+    .sheet-tabs-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .sheet-tabs-picker {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 10px 12px;
+    }
+
+    .sheet-tabs-picker.is-visible {
+      display: flex;
+    }
+
+    .sheet-tabs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .sheet-tab-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      background: var(--chip-bg);
+      font-size: 0.8rem;
+      color: var(--text-main);
+    }
+
+    .sheet-tab-item label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sheet-tab-item.is-existing {
+      opacity: 0.65;
+    }
+
+    .sheet-tab-item.is-existing label {
+      cursor: default;
+    }
+
     .import-dropzone {
       border: 2px dashed var(--border-dashed);
       border-radius: var(--radius);
@@ -1659,7 +1748,7 @@
         </details>
       </div>
 
-      <!-- Sheet Source Sync Section (structured for multi-tab Sheet Source sync in #10) -->
+      <!-- Sheet Source Sync Section -->
       <div class="github-sync-card" id="sheetSourceSection">
         <div class="github-sync-header">
           <span class="github-sync-title">
@@ -1669,11 +1758,35 @@
           <span style="font-size:0.75rem; color:var(--text-muted);" id="githubFetchStatus">Ready</span>
         </div>
         <p style="font-size:0.78rem; color:var(--text-muted); line-height:1.4;">
-          Bind a <strong>public Google Sheets URL</strong> or Raw CSV URL to the active Deck (make sure sharing is set to "Anyone with the link can view"):
+          Bind a <strong>Google Sheets URL</strong> (standard link + optional tab name, or direct <code>gid=</code> / <code>/d/e/</code> published link) or Raw CSV URL to the active Deck (zero API key required; set sharing to "Anyone with the link can view"):
         </p>
-        <div class="github-url-input-group">
-          <input type="text" class="github-url-input" id="githubUrlInput" value="" placeholder="e.g. Public Google Sheets URL or Raw CSV URL">
-          <button class="github-fetch-btn" type="button" onclick="fetchCustomUrl()">Load</button>
+        <div class="tts-field">
+          <label class="tts-field-label" for="githubUrlInput">Spreadsheet or CSV URL</label>
+          <input type="text" class="github-url-input" id="githubUrlInput" value="" placeholder="https://docs.google.com/spreadsheets/d/.../edit#gid=0">
+        </div>
+        <div class="tts-field">
+          <label class="tts-field-label" for="sheetTabNameInput">Tab Name (Optional · Standard /spreadsheets/d/&lt;id&gt;/ links only)</label>
+          <div class="github-url-input-group">
+            <input type="text" class="github-url-input" id="sheetTabNameInput" value="" placeholder="e.g. TOEIC, JLPT N3 (leave blank to use gid= from URL)" style="font-family:inherit;">
+            <button class="github-fetch-btn" type="button" onclick="fetchCustomUrl()">Bind &amp; Sync</button>
+          </div>
+        </div>
+        <div class="sheet-error-msg" id="sheetSourceError" role="alert"></div>
+
+        <div class="sheet-tabs-toolbar">
+          <button class="btn-secondary" type="button" id="fetchAllTabsBtn" onclick="discoverSheetTabs()" disabled style="padding:7px 12px; white-space:nowrap;">Fetch All Tabs</button>
+          <span class="sheet-tabs-hint" id="sheetTabsApiHint">Requires Google Cloud API Key (above) with Sheets API enabled</span>
+        </div>
+
+        <div class="sheet-tabs-picker" id="sheetTabsPicker">
+          <div class="github-sync-header">
+            <span style="font-size:0.8rem; font-weight:600; color:var(--text-main);" id="sheetTabsSummary">Discovered Tabs</span>
+            <button class="deck-mini-btn" type="button" onclick="clearDiscoveredTabs()">Close</button>
+          </div>
+          <div class="sheet-tabs-list" id="sheetTabsList"></div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button class="github-fetch-btn" type="button" id="addSelectedTabsBtn" onclick="addSelectedSheetTabs()">Add Selected Tabs as Decks</button>
+          </div>
         </div>
       </div>
 
@@ -1727,6 +1840,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     resolveDefaultShowFrontPhonetic,
     extractKanaReading,
     parseSheetSource,
+    fetchSheetTabs,
   } from '../shared/workspace.js';
 
   // Shared site-wide & TTS storage keys (Deck data & legacy migration are managed by workspace.js)
@@ -1996,11 +2110,26 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       urlInput.value = rec.sheetSource?.url || '';
     }
 
-    const fetchStatus = document.getElementById('githubFetchStatus');
-    if (fetchStatus) {
-      fetchStatus.innerText = rec.sheetSource ? 'Configured' : 'Not configured';
+    const tabNameInput = document.getElementById('sheetTabNameInput');
+    if (tabNameInput) {
+      tabNameInput.value = rec.sheetSource?.tabName || '';
     }
 
+    const fetchStatus = document.getElementById('githubFetchStatus');
+    if (fetchStatus) {
+      if (!rec.sheetSource) {
+        fetchStatus.innerText = 'Not configured';
+      } else if (rec.sheetSource.tabName) {
+        fetchStatus.innerText = `Tab: ${rec.sheetSource.tabName}`;
+      } else if (rec.sheetSource.gid) {
+        fetchStatus.innerText = `gid=${rec.sheetSource.gid}`;
+      } else {
+        fetchStatus.innerText = 'Configured';
+      }
+    }
+
+    setSheetSourceError('');
+    updateFetchAllTabsUI();
     renderDeckManagerList();
   }
 
@@ -2495,15 +2624,17 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
 
   function updateTtsStatusUI() {
     const statusEl = document.getElementById('ttsApiStatus');
-    if (!statusEl) return;
-    if (ttsApiKey) {
-      const tier = getVoiceTierInfo(ttsVoiceName);
-      statusEl.innerText = `✓ Active (${ttsVoiceName} · ${tier.costText})`;
-      statusEl.style.color = 'var(--green)';
-    } else {
-      statusEl.innerText = 'Not set (Using default voice)';
-      statusEl.style.color = 'var(--text-muted)';
+    if (statusEl) {
+      if (ttsApiKey) {
+        const tier = getVoiceTierInfo(ttsVoiceName);
+        statusEl.innerText = `✓ Active (${ttsVoiceName} · ${tier.costText})`;
+        statusEl.style.color = 'var(--green)';
+      } else {
+        statusEl.innerText = 'Not set (Using default voice)';
+        statusEl.style.color = 'var(--text-muted)';
+      }
     }
+    updateFetchAllTabsUI();
   }
 
   function changeTtsLanguage() {
@@ -2771,7 +2902,33 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     playTTS(card.example, lang);
   }
 
-  /* ---------------- Sheet Source Fetch Engine (Backed by workspace.syncActiveDeck) ---------------- */
+  /* ---------------- Sheet Source Fetch Engine & Optional Tab Discovery ---------------- */
+  let discoveredTabsSourceUrl = '';
+  let discoveredTabsSpreadsheetId = '';
+  let discoveredTabs = [];
+
+  function setSheetSourceError(msg) {
+    const errEl = document.getElementById('sheetSourceError');
+    if (!errEl) return;
+    const text = String(msg || '').trim();
+    errEl.textContent = text;
+    errEl.classList.toggle('is-visible', Boolean(text));
+  }
+
+  function updateFetchAllTabsUI() {
+    const btn = document.getElementById('fetchAllTabsBtn');
+    const hint = document.getElementById('sheetTabsApiHint');
+    const hasKey = Boolean(ttsApiKey);
+    if (btn) {
+      btn.disabled = !hasKey;
+    }
+    if (hint) {
+      hint.textContent = hasKey
+        ? 'Uses your saved Google Cloud API Key (Sheets API v4) to list all tabs'
+        : 'Requires Google Cloud API Key (above) with Sheets API enabled';
+    }
+  }
+
   async function fetchTextWithCacheBust(url) {
     const fetchUrl = url.includes('?') ? `${url}&_t=${Date.now()}` : `${url}?_t=${Date.now()}`;
     const response = await fetch(fetchUrl);
@@ -2779,6 +2936,15 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
       throw new Error(`HTTP Error: ${response.status}`);
     }
     return response.text();
+  }
+
+  async function fetchJsonResponse(url) {
+    const response = await fetch(url);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error((data.error && data.error.message) || `HTTP Error: ${response.status}`);
+    }
+    return data;
   }
 
   function fetchGvizJsonp(buildUrl) {
@@ -2820,16 +2986,25 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     });
   }
 
-  async function syncActiveDeckFromSource(rawUrlOverride = null) {
+  async function syncActiveDeckFromSource(rawUrlOverride = null, tabNameOverride = '') {
     const statusLabel = document.getElementById('githubFetchStatus');
+    setSheetSourceError('');
+
+    if (rawUrlOverride !== null) {
+      let parsedSource;
+      try {
+        parsedSource = parseSheetSource(rawUrlOverride, { tabName: tabNameOverride });
+      } catch (validationErr) {
+        if (statusLabel) statusLabel.innerText = 'Invalid source';
+        setSheetSourceError(validationErr.message || 'Invalid Sheet Source configuration.');
+        return false;
+      }
+      workspace.updateDeckSettings(workspace.activeDeckId, { sheetSource: parsedSource });
+    }
+
     if (statusLabel) statusLabel.innerText = 'Syncing...';
 
     try {
-      if (rawUrlOverride !== null) {
-        const parsedSource = parseSheetSource(rawUrlOverride);
-        workspace.updateDeckSettings(workspace.activeDeckId, { sheetSource: parsedSource });
-      }
-
       const modeRadio = document.querySelector('input[name="importMode"]:checked');
       const mode = modeRadio && modeRadio.value === 'replace' ? 'replace' : 'append';
 
@@ -2851,6 +3026,7 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     } catch (err) {
       console.warn('Unable to sync Sheet Source:', err);
       if (statusLabel) statusLabel.innerText = 'Sync failed';
+      setSheetSourceError(err.message || 'Unable to sync Sheet Source.');
 
       const isNetworkErr = /NetworkError|Failed to fetch|Load failed/i.test(String(err.message || ''));
       const hint = isNetworkErr
@@ -2873,11 +3049,159 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
 
   function fetchCustomUrl() {
     const url = document.getElementById('githubUrlInput').value.trim();
+    const tabName = (document.getElementById('sheetTabNameInput')?.value || '').trim();
     if (!url) {
-      alert('Please enter a valid CSV or Google Sheets URL.');
+      setSheetSourceError('Please enter a valid Google Sheets or CSV URL.');
       return;
     }
-    syncActiveDeckFromSource(url);
+    syncActiveDeckFromSource(url, tabName);
+  }
+
+  function isTabAlreadyBound(spreadsheetId, tab) {
+    if (!spreadsheetId || !tab) return false;
+    const gidStr = String(tab.gid ?? '0');
+    const titleStr = String(tab.title ?? '').trim();
+    return workspace.decks.some((rec) => {
+      const src = rec.sheetSource;
+      if (!src || src.type !== 'standard' || src.spreadsheetId !== spreadsheetId) {
+        return false;
+      }
+      if (src.gid != null && String(src.gid) === gidStr) return true;
+      if (src.tabName && src.tabName === titleStr) return true;
+      return false;
+    });
+  }
+
+  function renderDiscoveredTabs() {
+    const picker = document.getElementById('sheetTabsPicker');
+    const listEl = document.getElementById('sheetTabsList');
+    const summaryEl = document.getElementById('sheetTabsSummary');
+    const addBtn = document.getElementById('addSelectedTabsBtn');
+    if (!picker || !listEl) return;
+
+    if (!discoveredTabs.length) {
+      picker.classList.remove('is-visible');
+      listEl.innerHTML = '';
+      return;
+    }
+
+    picker.classList.add('is-visible');
+    listEl.innerHTML = '';
+
+    let newTabCount = 0;
+    discoveredTabs.forEach((tab, index) => {
+      const existing = isTabAlreadyBound(discoveredTabsSpreadsheetId, tab);
+      if (!existing) newTabCount += 1;
+
+      const row = document.createElement('div');
+      row.className = `sheet-tab-item${existing ? ' is-existing' : ''}`;
+
+      const label = document.createElement('label');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.dataset.tabIndex = String(index);
+      checkbox.checked = !existing;
+      checkbox.disabled = existing;
+
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = tab.title;
+      titleSpan.style.fontWeight = '600';
+
+      label.appendChild(checkbox);
+      label.appendChild(titleSpan);
+
+      const meta = document.createElement('span');
+      meta.className = 'deck-meta-badge';
+      meta.textContent = existing ? 'Already added' : `gid=${tab.gid}`;
+
+      row.appendChild(label);
+      row.appendChild(meta);
+      listEl.appendChild(row);
+    });
+
+    if (summaryEl) {
+      summaryEl.textContent = `Discovered ${discoveredTabs.length} ${discoveredTabs.length === 1 ? 'Tab' : 'Tabs'} (${newTabCount} new)`;
+    }
+    if (addBtn) {
+      addBtn.disabled = newTabCount === 0;
+    }
+  }
+
+  function clearDiscoveredTabs() {
+    discoveredTabsSourceUrl = '';
+    discoveredTabsSpreadsheetId = '';
+    discoveredTabs = [];
+    renderDiscoveredTabs();
+  }
+
+  async function discoverSheetTabs() {
+    setSheetSourceError('');
+    if (!ttsApiKey) {
+      setSheetSourceError('Save a Google Cloud API Key in the TTS section above to fetch all tabs.');
+      return;
+    }
+
+    const inputUrl = (document.getElementById('githubUrlInput')?.value || '').trim();
+    const rec = getActiveDeckRecord();
+    const url = inputUrl || rec?.sheetSource?.url || '';
+    if (!url) {
+      setSheetSourceError('Paste a standard Google Sheets (/spreadsheets/d/<id>/) URL first.');
+      return;
+    }
+
+    const btn = document.getElementById('fetchAllTabsBtn');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Fetching Tabs...';
+    }
+
+    try {
+      const parsed = parseSheetSource(url);
+      const tabs = await fetchSheetTabs(url, ttsApiKey, { fetchJson: fetchJsonResponse });
+      discoveredTabsSourceUrl = url;
+      discoveredTabsSpreadsheetId = parsed?.spreadsheetId || '';
+      discoveredTabs = tabs;
+      renderDiscoveredTabs();
+      showToast(`Found ${tabs.length} ${tabs.length === 1 ? 'tab' : 'tabs'} in Google Sheet.`);
+    } catch (err) {
+      console.warn('Unable to discover Sheet tabs:', err);
+      setSheetSourceError(err.message || 'Could not fetch tabs from Google Sheets API v4.');
+    } finally {
+      if (btn) {
+        btn.textContent = 'Fetch All Tabs';
+        btn.disabled = !ttsApiKey;
+      }
+    }
+  }
+
+  function addSelectedSheetTabs() {
+    setSheetSourceError('');
+    const listEl = document.getElementById('sheetTabsList');
+    if (!listEl || !discoveredTabs.length || !discoveredTabsSourceUrl) return;
+
+    const selectedTabs = [];
+    listEl.querySelectorAll('input[type="checkbox"]:checked:not(:disabled)').forEach((cb) => {
+      const idx = Number(cb.dataset.tabIndex);
+      if (!Number.isNaN(idx) && discoveredTabs[idx]) {
+        selectedTabs.push(discoveredTabs[idx]);
+      }
+    });
+
+    if (selectedTabs.length === 0) {
+      showToast('Select at least one new tab to add.');
+      return;
+    }
+
+    try {
+      const { added, skipped } = workspace.addDecksFromSheetTabs(discoveredTabsSourceUrl, selectedTabs);
+      renderDeckSwitcher();
+      syncDeckSettingsUI();
+      renderDiscoveredTabs();
+      const skippedNote = skipped.length > 0 ? ` (${skipped.length} already existed)` : '';
+      showToast(`Added ${added.length} ${added.length === 1 ? 'Deck' : 'Decks'}${skippedNote}!`);
+    } catch (err) {
+      setSheetSourceError(err.message || 'Could not add selected tabs.');
+    }
   }
 
   /* ---------------- Theme Engine ---------------- */
@@ -3318,6 +3642,9 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     closeImportModal,
     handleModalOverlayClick,
     fetchCustomUrl,
+    discoverSheetTabs,
+    clearDiscoveredTabs,
+    addSelectedSheetTabs,
     triggerCsvFileInput,
     handleFileSelect,
     downloadTemplateCsv,
