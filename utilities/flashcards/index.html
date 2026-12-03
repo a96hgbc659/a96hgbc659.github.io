@@ -252,9 +252,59 @@
     }
 
     .toolbar-row-settings {
-      justify-content: flex-start;
+      justify-content: space-between;
       padding-bottom: 8px;
       border-bottom: 1px solid var(--border-color);
+    }
+
+    .font-size-control {
+      display: inline-flex;
+      align-items: center;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .font-size-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .font-size-btn:hover {
+      background: var(--btn-hover);
+    }
+
+    .font-size-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .font-size-label {
+      border: none;
+      border-left: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      background: transparent;
+      padding: 6px 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      min-width: 46px;
+      text-align: center;
+      line-height: 1;
+    }
+
+    .font-size-label:hover {
+      background: var(--btn-hover);
+      color: var(--text-main);
     }
 
     .filter-tabs {
@@ -499,7 +549,7 @@
     }
 
     .word-text {
-      font-size: 2.7rem;
+      font-size: calc(2.7rem * var(--card-font-scale, 1));
       font-weight: 700;
       color: var(--text-main);
       letter-spacing: -0.5px;
@@ -507,7 +557,7 @@
     }
 
     .word-text.is-reversed-front {
-      font-size: 2.1rem;
+      font-size: calc(2.1rem * var(--card-font-scale, 1));
       letter-spacing: 0;
       line-height: 1.35;
     }
@@ -519,7 +569,7 @@
     }
 
     .phonetic-text {
-      font-size: 1.15rem;
+      font-size: calc(1.15rem * var(--card-font-scale, 1));
       color: var(--text-muted);
       font-family: "Lucida Sans Unicode", "DejaVu Sans", sans-serif;
     }
@@ -544,7 +594,7 @@
     }
 
     .pos-badge {
-      font-size: 0.88rem;
+      font-size: calc(0.88rem * var(--card-font-scale, 1));
       font-style: italic;
       color: var(--accent);
       font-weight: 600;
@@ -574,24 +624,24 @@
     }
 
     .back-word {
-      font-size: 1.5rem;
+      font-size: calc(1.5rem * var(--card-font-scale, 1));
       font-weight: 700;
       color: var(--text-main);
     }
 
     .back-word.is-reversed-back {
-      font-size: 1.75rem;
+      font-size: calc(1.75rem * var(--card-font-scale, 1));
       color: var(--accent);
     }
 
     .back-pos {
-      font-size: 0.9rem;
+      font-size: calc(0.9rem * var(--card-font-scale, 1));
       color: var(--accent);
       font-weight: 600;
     }
 
     .back-meaning {
-      font-size: 1.35rem;
+      font-size: calc(1.35rem * var(--card-font-scale, 1));
       font-weight: 600;
       color: var(--accent);
       margin: 14px 0 16px;
@@ -599,7 +649,7 @@
     }
 
     .back-meaning.is-reversed-back {
-      font-size: 1.15rem;
+      font-size: calc(1.15rem * var(--card-font-scale, 1));
       color: var(--text-main);
     }
 
@@ -620,14 +670,14 @@
     }
 
     .example-en {
-      font-size: 0.95rem;
+      font-size: calc(0.95rem * var(--card-font-scale, 1));
       line-height: 1.6;
       color: var(--text-main);
       flex: 1;
     }
 
     .example-zh {
-      font-size: 0.88rem;
+      font-size: calc(0.88rem * var(--card-font-scale, 1));
       color: var(--text-muted);
       line-height: 1.5;
     }
@@ -636,7 +686,7 @@
       background: var(--chip-bg);
       padding: 10px 14px;
       border-radius: 4px;
-      font-size: 0.84rem;
+      font-size: calc(0.84rem * var(--card-font-scale, 1));
       margin-bottom: 14px;
     }
 
@@ -1509,10 +1559,10 @@
         height: 460px;
       }
       .word-text {
-        font-size: 2.2rem;
+        font-size: calc(2.2rem * var(--card-font-scale, 1));
       }
       .word-text.is-reversed-front {
-        font-size: 1.75rem;
+        font-size: calc(1.75rem * var(--card-font-scale, 1));
       }
       .card-face {
         padding: 24px 18px;
@@ -1572,6 +1622,12 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
           <span>User Guide</span>
         </button>
+      </div>
+
+      <div class="font-size-control" role="group" aria-label="Card font size">
+        <button class="font-size-btn" id="fontDecreaseBtn" type="button" onclick="adjustCardFontSize(-0.1)" title="Decrease card font size">A-</button>
+        <button class="font-size-label" id="fontSizeLabel" type="button" onclick="resetCardFontSize()" title="Reset card font size to 100%">100%</button>
+        <button class="font-size-btn" id="fontIncreaseBtn" type="button" onclick="adjustCardFontSize(0.1)" title="Increase card font size">A+</button>
       </div>
     </div>
 
@@ -1807,7 +1863,7 @@
         <div class="tts-field" id="importNewDeckRow">
           <label class="tts-field-label" for="importNewDeckNameInput">New Deck Name &amp; Language (Optional)</label>
           <div class="github-url-input-group">
-            <input type="text" class="github-url-input" id="importNewDeckNameInput" placeholder="Leave blank to auto-name from Tab Name or file" style="font-family:inherit;">
+            <input type="text" class="github-url-input" id="importNewDeckNameInput" placeholder="Leave blank to auto-name (e.g. from file name)" style="font-family:inherit;">
             <select class="tts-select" id="importNewDeckLangSelect" style="width:auto; min-width:120px;">
               <option value="auto">Auto</option>
               <option value="en">English</option>
@@ -1829,21 +1885,19 @@
         <div class="github-sync-header">
           <span class="github-sync-title">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
-            Sheet Source (Active Deck)
+            Google Sheets Sync (No API Key Needed)
           </span>
           <span style="font-size:0.75rem; color:var(--text-muted);" id="sheetSourceStatus">Ready</span>
         </div>
-        <p style="font-size:0.78rem; color:var(--text-muted); line-height:1.4;">
-          Bind a <strong>Google Sheets URL</strong> (standard link + optional tab name, or direct <code>gid=</code> / <code>/d/e/</code> published link) or Raw CSV URL to the active Deck (zero API key required; set sharing to "Anyone with the link can view"):
+        <p style="font-size:0.78rem; color:var(--text-muted); line-height:1.5;">
+          <strong>How to connect in 2 steps:</strong><br>
+          1. In Google Sheets, click <strong>Share</strong> → <strong>Anyone with the link (Viewer)</strong>.<br>
+          2. Open the tab you want to study, copy its browser URL (or any public CSV link), and paste it below.
         </p>
         <div class="tts-field">
-          <label class="tts-field-label" for="sheetSourceUrlInput">Spreadsheet or CSV URL</label>
-          <input type="text" class="github-url-input" id="sheetSourceUrlInput" value="" placeholder="https://docs.google.com/spreadsheets/d/.../edit#gid=0">
-        </div>
-        <div class="tts-field">
-          <label class="tts-field-label" for="sheetTabNameInput">Tab Name (Optional · Standard /spreadsheets/d/&lt;id&gt;/ links only)</label>
+          <label class="tts-field-label" for="sheetSourceUrlInput">Google Sheets Link (or CSV URL)</label>
           <div class="github-url-input-group">
-            <input type="text" class="github-url-input" id="sheetTabNameInput" value="" placeholder="e.g. TOEIC, JLPT N3 (leave blank to use gid= from URL)" style="font-family:inherit;">
+            <input type="text" class="github-url-input" id="sheetSourceUrlInput" value="" placeholder="https://docs.google.com/spreadsheets/d/.../edit#gid=0">
             <button class="github-fetch-btn" type="button" onclick="fetchCustomUrl()">Bind &amp; Sync</button>
           </div>
         </div>
@@ -1851,7 +1905,7 @@
 
         <div class="sheet-tabs-toolbar">
           <button class="btn-secondary" type="button" id="fetchAllTabsBtn" onclick="discoverSheetTabs()" disabled style="padding:7px 12px; white-space:nowrap;">Fetch All Tabs</button>
-          <span class="sheet-tabs-hint" id="sheetTabsApiHint">Requires Google Cloud API Key (set in TTS Settings) with Sheets API enabled</span>
+          <span class="sheet-tabs-hint" id="sheetTabsApiHint">Optional: add a Google Cloud API Key in TTS Settings to load and pick multiple tabs at once</span>
         </div>
 
         <div class="sheet-tabs-picker" id="sheetTabsPicker">
@@ -2032,59 +2086,49 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     </div>
     <div class="modal-body">
       <div class="guide-section">
-        <div class="guide-section-title">1. Multi-Deck Workspace</div>
+        <div class="guide-section-title">1. Quick Start (3 Easy Steps)</div>
         <ul class="guide-list">
-          <li>Use the <strong>Deck switcher</strong> in the header to move between independent Decks (each shows its name and Card count).</li>
-          <li>Every Deck keeps its own Cards, Mastered/Review progress, filter, shuffle, reverse mode, and cursor position completely isolated.</li>
-          <li>Open <strong>Import / Decks</strong> to create, rename, or delete Decks, override a Deck's TTS language, or toggle whether phonetic/pronunciation hints appear on the front of Cards.</li>
+          <li><strong>Step 1:</strong> Click <strong>Import / Decks</strong> → open the <strong>Import &amp; Sync</strong> tab.</li>
+          <li><strong>Step 2:</strong> Paste a Google Sheets link, upload a CSV/TSV file, or paste your word list. By default, it creates a <strong>new Deck</strong> automatically (or choose an existing Deck from the <em>Target Deck</em> dropdown).</li>
+          <li><strong>Step 3:</strong> Tap <strong>Flip Card</strong> to check the answer, then rate <strong>Again (Review)</strong> or <strong>Good (Mastered)</strong>.</li>
         </ul>
       </div>
 
       <div class="guide-section">
-        <div class="guide-section-title">2. Card Format (8-Column CSV / TSV) &amp; Example Template</div>
-        <p>All vocabulary Decks use the same 8-column layout (header row is automatically skipped). Works seamlessly for English, Japanese, or any other language:</p>
+        <div class="guide-section-title">2. Table Columns &amp; Example File</div>
+        <p>Put your words in these 8 columns (first row headers are skipped automatically). Only <strong>Word</strong> and <strong>Meaning</strong> are required — leave any other column blank if you don't need it:</p>
         <div class="guide-code">Word,Phonetic,Part of Speech,Meaning,Example,Example Translation,Related Words,Tags</div>
         <div class="guide-template-row">
-          <span style="font-size:0.78rem; color:var(--text-muted);">Need a ready-to-edit sample with English &amp; Japanese rows?</span>
+          <span style="font-size:0.78rem; color:var(--text-muted);">Download a ready-to-use sample with English &amp; Japanese examples:</span>
           <button class="btn-secondary" type="button" onclick="downloadTemplateCsv()">⬇ Download Example CSV</button>
         </div>
       </div>
 
       <div class="guide-section">
-        <div class="guide-section-title">3. Google Sheets Sync (Sheet Source)</div>
+        <div class="guide-section-title">3. Syncing with Google Sheets (Free, No API Key Needed)</div>
         <ul class="guide-list">
-          <li><strong>Zero API key (Recommended):</strong> Set your Google Sheet sharing to <em>"Anyone with the link can view"</em>, open <strong>Import / Decks</strong>, paste the standard spreadsheet URL, and enter a <strong>Tab Name</strong> (e.g. <code>TOEIC</code> or <code>JLPT N3</code>), or paste a direct tab URL containing <code>gid=</code>.</li>
-          <li><strong>Published <code>/d/e/</code> links:</strong> Use the direct tab URL with <code>gid=</code> (leave Tab Name blank).</li>
-          <li><strong>Optional "Fetch All Tabs" (Sheets API v4):</strong> If you save a Google Cloud API Key in <strong>TTS Settings</strong> (with Google Sheets API enabled), click <strong>Fetch All Tabs</strong> in <strong>Import / Decks</strong> to select multiple tabs and add them as independent Decks at once.</li>
-          <li><strong>Toolbar Sync:</strong> Clicking <strong>Sync</strong> in the main toolbar refreshes only the currently active Deck from its bound Sheet Source.</li>
+          <li><strong>Make the sheet viewable:</strong> In Google Sheets, click <strong>Share</strong> → <strong>Anyone with the link (Viewer)</strong>.</li>
+          <li><strong>Connect one tab:</strong> Open the tab you want in Google Sheets, copy its URL, paste it in <strong>Import &amp; Sync</strong>, and click <strong>Bind &amp; Sync</strong>.</li>
+          <li><strong>Update anytime:</strong> Click <strong>Sync</strong> above the card to refresh only your current Deck from its linked sheet.</li>
+          <li><strong>Import many tabs at once (Optional):</strong> If you add a Google Cloud API Key in <strong>TTS Settings</strong> (with Google Sheets API enabled), click <strong>Fetch All Tabs</strong> to check multiple tabs and turn each into its own Deck.</li>
         </ul>
       </div>
 
       <div class="guide-section">
-        <div class="guide-section-title">4. Local Import &amp; Export</div>
+        <div class="guide-section-title">4. Managing Multiple Decks</div>
         <ul class="guide-list">
-          <li>Upload a UTF-8 <code>.csv</code> / <code>.tsv</code> file or paste rows directly in <strong>Import / Decks</strong>.</li>
-          <li><strong>Append &amp; Merge:</strong> Adds new Cards and updates matching Words in-place while keeping your existing progress.</li>
-          <li><strong>Replace All:</strong> Clears the active Deck and replaces it with the newly imported Cards.</li>
-          <li>Use <strong>Export Deck CSV</strong> to back up the active Deck anytime.</li>
+          <li>Use the <strong>Deck dropdown</strong> at the top to switch between Decks (for example: English, Japanese, Travel). Each Deck saves its own cards and study progress separately.</li>
+          <li>Open <strong>Import / Decks → Deck Management</strong> to rename or delete a Deck, lock its pronunciation language, or hide phonetic hints on the front of the card (great for Japanese kanji practice).</li>
+          <li>Use <strong>Export Deck CSV</strong> anytime to download a backup of your current Deck.</li>
         </ul>
       </div>
 
       <div class="guide-section">
-        <div class="guide-section-title">5. TTS Voice &amp; Pronunciation</div>
+        <div class="guide-section-title">5. Reading, Audio &amp; Study Tips</div>
         <ul class="guide-list">
-          <li>Pronunciation automatically detects Japanese vs. English per Card (or follows your per-Deck language override). For Japanese Cards, word audio reads the kana in the <strong>Phonetic</strong> column to avoid kanji mispronunciation.</li>
-          <li>Open <strong>TTS Settings</strong> to optionally add a Google Cloud API Key, sync cloud voice models, preview voices, and adjust speech speed (<code>0.5x – 2.0x</code>).</li>
-          <li>Without an API key, playback gracefully falls back to free Google Translate TTS and your browser's built-in SpeechSynthesis.</li>
-        </ul>
-      </div>
-
-      <div class="guide-section">
-        <div class="guide-section-title">6. Study Controls</div>
-        <ul class="guide-list">
-          <li>Filter by <strong>All</strong>, <strong>Unlearned</strong>, <strong>Review</strong>, or <strong>Mastered</strong> tabs above the Card.</li>
-          <li>Use <strong>Word ➔ Def</strong> to flip into reverse Definition ➔ Word drills, and <strong>Shuffle</strong> to randomize order.</li>
-          <li>Tap the <strong>★</strong> star to flag a Card for review, or rate <strong>Again (Review)</strong> / <strong>Good (Mastered)</strong> on the back face.</li>
+          <li><strong>Font Size:</strong> Use <strong>A- / 100% / A+</strong> in the top toolbar to make card text bigger or smaller (saved automatically).</li>
+          <li><strong>Voice &amp; Speed:</strong> Audio works right away for English and Japanese (Japanese reads the kana in <em>Phonetic</em> so kanji sounds natural). Open <strong>TTS Settings</strong> to change speech speed (<code>0.5x – 2.0x</code>) or add an optional Google Cloud API Key for HD voices.</li>
+          <li><strong>Study Tools:</strong> Filter by <strong>All / Unlearned / Review / Mastered</strong>, flip practice direction with <strong>Word ➔ Def</strong>, randomize with <strong>Shuffle</strong>, or tap <strong>★</strong> to bookmark tricky cards.</li>
         </ul>
       </div>
     </div>
@@ -2113,6 +2157,9 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
 
   // Shared site-wide & TTS storage keys (Deck data & legacy migration are managed by workspace.js)
   const STORAGE_KEY_THEME = 'theme';
+  const STORAGE_KEY_FONT_SCALE = 'flashcards_font_scale';
+  const FONT_SCALE_MIN = 0.7;
+  const FONT_SCALE_MAX = 1.4;
   const STORAGE_KEY_TTS_API_KEY = 'google_tts_api_key';
   const STORAGE_KEY_TTS_VOICE = 'google_tts_voice_en';
   const STORAGE_KEY_TTS_VOICE_JP = 'google_tts_voice_jp';
@@ -2293,6 +2340,8 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     btn.textContent = currentTheme === 'dark' ? 'LIGHT' : 'DARK';
     btn.addEventListener('click', toggleTheme);
 
+    applyCardFontScale(loadSavedFontScale());
+
     // Initialize Google Cloud TTS API Key, language, speed, and cost-sorted voice selectors
     if (ttsApiKey) {
       document.getElementById('ttsApiKeyInput').value = ttsApiKey;
@@ -2374,7 +2423,6 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     const select = document.getElementById('importTargetDeckSelect');
     const newDeckRow = document.getElementById('importNewDeckRow');
     const urlInput = document.getElementById('sheetSourceUrlInput');
-    const tabNameInput = document.getElementById('sheetTabNameInput');
     const fetchStatus = document.getElementById('sheetSourceStatus');
 
     const targetValue = select ? select.value : IMPORT_TARGET_NEW;
@@ -2387,9 +2435,6 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     const targetRec = isCreatingNew ? null : workspace.getDeckRecord(targetValue);
     if (urlInput) {
       urlInput.value = targetRec?.sheetSource?.url || '';
-    }
-    if (tabNameInput) {
-      tabNameInput.value = targetRec?.sheetSource?.tabName || '';
     }
     if (fetchStatus) {
       if (isCreatingNew) {
@@ -3246,8 +3291,8 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     }
     if (hint) {
       hint.textContent = hasKey
-        ? 'Uses your saved Google Cloud API Key (Sheets API v4) to list all tabs'
-        : 'Requires Google Cloud API Key (set in TTS Settings) with Sheets API enabled';
+        ? 'Ready! Click to list all tabs in this spreadsheet and add them as Decks'
+        : 'Optional: add a Google Cloud API Key in TTS Settings to load and pick multiple tabs at once';
     }
   }
 
@@ -3414,12 +3459,11 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
 
   function fetchCustomUrl() {
     const url = document.getElementById('sheetSourceUrlInput').value.trim();
-    const tabName = (document.getElementById('sheetTabNameInput')?.value || '').trim();
     if (!url) {
       setSheetSourceError('Please enter a valid Google Sheets or CSV URL.');
       return;
     }
-    syncActiveDeckFromSource(url, tabName);
+    syncActiveDeckFromSource(url);
   }
 
   function renderDiscoveredTabs() {
@@ -3565,6 +3609,43 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     
     const btn = document.getElementById('themeToggleBtn');
     btn.textContent = nextTheme === 'dark' ? 'LIGHT' : 'DARK';
+  }
+
+  let cardFontScale = 1.0;
+
+  function clampFontScale(value) {
+    const rounded = Math.round(value * 10) / 10;
+    return Math.min(FONT_SCALE_MAX, Math.max(FONT_SCALE_MIN, rounded));
+  }
+
+  function loadSavedFontScale() {
+    const raw = parseFloat(localStorage.getItem(STORAGE_KEY_FONT_SCALE) || '1');
+    if (Number.isNaN(raw)) return 1.0;
+    return clampFontScale(raw);
+  }
+
+  function applyCardFontScale(scale) {
+    cardFontScale = clampFontScale(scale);
+    document.documentElement.style.setProperty('--card-font-scale', String(cardFontScale));
+    localStorage.setItem(STORAGE_KEY_FONT_SCALE, String(cardFontScale));
+
+    const label = document.getElementById('fontSizeLabel');
+    if (label) label.textContent = `${Math.round(cardFontScale * 100)}%`;
+
+    const decBtn = document.getElementById('fontDecreaseBtn');
+    const incBtn = document.getElementById('fontIncreaseBtn');
+    if (decBtn) decBtn.disabled = cardFontScale <= FONT_SCALE_MIN;
+    if (incBtn) incBtn.disabled = cardFontScale >= FONT_SCALE_MAX;
+  }
+
+  function adjustCardFontSize(delta) {
+    applyCardFontScale(cardFontScale + delta);
+    showToast(`Card font size: ${Math.round(cardFontScale * 100)}%`);
+  }
+
+  function resetCardFontSize() {
+    applyCardFontScale(1.0);
+    showToast('Card font size reset to 100%');
   }
 
   /* ---------------- Deck Persistence & Study Actions ---------------- */
@@ -4076,6 +4157,8 @@ contract,['kantrækt],n.,a written or spoken agreement,Please review the contrac
     closeTtsModal,
     openGuideModal,
     closeGuideModal,
+    adjustCardFontSize,
+    resetCardFontSize,
     handleModalOverlayClick,
     fetchCustomUrl,
     discoverSheetTabs,
