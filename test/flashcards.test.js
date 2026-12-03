@@ -95,6 +95,50 @@ describe('Unified multi-Deck Flashcard utility', () => {
     }
   });
 
+  it('wires multi-tab Sheet Source binding, JSONP sync, and optional Sheets API v4 tab discovery', () => {
+    const html = readFlashcardsHtml();
+    const moduleCode = extractModuleScript(html);
+
+    // Imports parseSheetSource and fetchSheetTabs from shared workspace module
+    assert.match(
+      moduleCode,
+      /import\s*\{[\s\S]*?\bparseSheetSource\b[\s\S]*?\bfetchSheetTabs\b[\s\S]*?\}\s*from\s*['"]\.\.\/shared\/workspace\.js['"]/
+    );
+
+    // Multi-tab Sheet Source inputs, validation error area, and Fetch All Tabs UI
+    for (const id of [
+      'githubUrlInput',
+      'sheetTabNameInput',
+      'sheetSourceError',
+      'fetchAllTabsBtn',
+      'sheetTabsApiHint',
+      'sheetTabsPicker',
+      'sheetTabsList',
+      'addSelectedTabsBtn',
+    ]) {
+      assert.ok(html.includes(`id="${id}"`), `expected element with id="${id}"`);
+    }
+
+    // Passes tabName into parseSheetSource for zero-key sheet=<tabName> binding
+    assert.match(
+      moduleCode,
+      /parseSheetSource\s*\([^,]+,\s*\{\s*tabName\b/
+    );
+
+    // Syncs only the active Deck via workspace.syncActiveDeck with fetchText + fetchJsonp fallback
+    assert.match(
+      moduleCode,
+      /workspace\.syncActiveDeck\s*\(\s*\{[\s\S]*?fetchText[\s\S]*?fetchJsonp[\s\S]*?\}\s*\)/
+    );
+
+    // Optional Sheets API v4 tab discovery reuses google_tts_api_key and registers Decks via addDecksFromSheetTabs
+    assert.ok(moduleCode.includes('fetchSheetTabs('), 'expected fetchSheetTabs() call for optional tab discovery');
+    assert.ok(
+      moduleCode.includes('workspace.addDecksFromSheetTabs('),
+      'expected workspace.addDecksFromSheetTabs() call to add selected tabs as independent Decks'
+    );
+  });
+
   it('wires unified adaptive multi-language TTS with per-Card detection, extractKanaReading, and bridges all inline HTML handlers onto window', () => {
     const html = readFlashcardsHtml();
     const moduleCode = extractModuleScript(html);
